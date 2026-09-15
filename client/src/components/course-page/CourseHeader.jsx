@@ -48,25 +48,6 @@ const CourseHeader = ({ course, stats }) => {
         ? course.lecturers.length - maxLecturersToShow
         : 0;
 
-    // Calculate dynamic position for rating box based on number of lecturers
-    const totalLecturers = course.lecturers?.length || 0;
-    const hasLongCourseTitle = course.title?.length > 50;
-    
-    // Dynamic positioning: more lecturers = move rating box further left
-    const getRatingPosition = () => {
-        if (totalLecturers <= 2) return 'left-0';
-        if (totalLecturers <= 4) return 'left-[-50px]';
-        if (totalLecturers <= 6) return 'left-[-100px]';
-        return 'left-[-150px]'; // For many lecturers
-    };
-
-    // Also consider top position based on content height
-    const getRatingTopPosition = () => {
-        if (hasLongCourseTitle) return 'top-24';
-        if (totalLecturers > 4) return 'top-16';
-        return 'top-20';
-    };
-
     return (
         <div className="relative overflow-hidden shadow-card-lg">
             <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800"></div>
@@ -82,10 +63,10 @@ const CourseHeader = ({ course, stats }) => {
                     </h1>
                 </div>
 
-                {/* Content below - course details centered with rating on the side */}
-                <div className="relative flex justify-center">
-                    {/* Course Details - Always Centered */}
-                    <div className="flex flex-col items-center text-center max-w-4xl w-full">
+                {/* Keep the rating in normal layout flow so no screen width can clip it. */}
+                <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 sm:gap-8">
+                    {/* Course Details */}
+                    <div className="flex flex-col items-center text-center flex-1 min-w-0 w-full">
                         {/* Course Meta - Compact Pills */}
                         <div className="flex flex-wrap gap-2 mb-6 justify-center items-center w-full">
                             <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
@@ -111,8 +92,8 @@ const CourseHeader = ({ course, stats }) => {
                         {/* Lecturers Section */}
                         {lecturersToShow.length > 0 && (
                             <div className="mb-6 w-full flex justify-center">
-                                <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-card p-4 shadow-card">
-                                    <div className="flex flex-col lg:flex-row items-center gap-4">
+                                <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-card p-4 shadow-card max-w-full">
+                                    <div className="flex flex-col xl:flex-row items-center gap-4">
                                         <div className="flex items-center gap-2 text-white font-semibold whitespace-nowrap">
                                             <Users className="w-4 h-4" />
                                             <span>{course.lecturers.length > 1 ? 'מרצים:' : 'מרצה:'}</span>
@@ -179,11 +160,9 @@ const CourseHeader = ({ course, stats }) => {
                         </Modal>
                     </div>
 
-                </div>
-
-                {/* Rating Box - Positioned dynamically on the left side based on lecturers count */}
-                {displayRating !== null && (
-                    <div className={`absolute ${getRatingPosition()} ${getRatingTopPosition()} hidden lg:block`}>
+                    {/* On wide screens this is shown beside the details; on smaller screens it stacks safely. */}
+                    {displayRating !== null && (
+                    <div className="flex-shrink-0 w-full sm:w-auto">
                         <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card p-6 shadow-card">
                             <div className="text-center">
                                 <div className="text-3xl font-bold text-white mb-3">
@@ -202,26 +181,8 @@ const CourseHeader = ({ course, stats }) => {
                             </div>
                         </div>
                     </div>
-                )}
-
-                {/* Rating Box for mobile - centered below */}
-                {displayRating !== null && (
-                    <div className="lg:hidden mt-8 flex justify-center w-full">
-                        <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card p-6 shadow-card">
-                            <div className="text-center">
-                                <div className="text-3xl font-bold text-white mb-3">
-                                    {displayRating.toFixed(1)}
-                                </div>
-                                <div className="flex justify-center gap-1 mb-3">
-                                    {renderStars(displayRating, 'w-5 h-5')}
-                                </div>
-                                <div className="text-white/90 text-sm font-medium">
-                                    מבוסס על {reviewsCount} ביקורות
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );
