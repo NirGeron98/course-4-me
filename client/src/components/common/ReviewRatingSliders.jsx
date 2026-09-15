@@ -47,7 +47,7 @@ const ReviewRatingSliders = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-1" dir="ltr" role="group" aria-label={label}>
+              <div className="grid grid-cols-5 gap-1" dir="rtl" role="group" aria-label={label}>
                 {scores.map((score) => {
                   const isSelected = score === clamped;
                   return (
