@@ -1,100 +1,79 @@
 import React from "react";
 
-// ReviewRatingSliders — reusable multi-criterion rating control.
-// Renders a stack of rows, each with a label, optional icon, and a 1..max slider.
-// Props:
-//  - criteria: array of { key, label, icon?, hint?, colorClass? }
-//      * key: field name in `values`
-//      * label: Hebrew label text
-//      * icon: optional lucide-react icon component
-//      * hint: optional helper line shown under the label
-//      * colorClass: tailwind class for the active track segment (e.g. "bg-brand")
-//  - values: { [key]: number }
-//  - onChange: (key, nextValue) => void
-//  - min, max, step: slider bounds (defaults 1..5, step 1)
-//  - disabled: disables all sliders
-//  - accentClass: default track color when a criterion has no `colorClass`
+// ReviewRatingSliders — compact 1–5 rating control shared by course and lecturer
+// review forms. The exported name is retained so existing form integrations stay
+// unchanged, while the interaction is clearer than five full-width sliders.
 const ReviewRatingSliders = ({
   criteria = [],
   values = {},
   onChange,
   min = 1,
   max = 5,
-  step = 1,
   disabled = false,
   accentClass = "bg-brand",
 }) => {
   if (!criteria.length) return null;
 
-  const handleChange = (key) => (event) => {
-    const next = Number(event.target.value);
-    onChange?.(key, Number.isFinite(next) ? next : min);
-  };
+  const scores = Array.from({ length: max - min + 1 }, (_, index) => min + index);
 
   return (
-    <div className="flex flex-col gap-5" dir="rtl">
-      {criteria.map(({ key, label, icon: Icon, hint, colorClass }) => {
-        const value = Number(values?.[key] ?? min);
-        const clamped = Math.min(Math.max(value, min), max);
-        const percent = ((clamped - min) / (max - min)) * 100;
-        const trackColor = colorClass || accentClass;
-        const sliderId = `rating-${key}`;
+    <fieldset disabled={disabled} className="min-w-0" dir="rtl">
+      <legend className="mb-2 text-sm font-semibold text-slate-800">
+        דרגו את החוויה שלכם
+      </legend>
 
-        return (
-          <div key={key} className="flex flex-col gap-2">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                {Icon && (
-                  <span className="shrink-0 text-slate-500">
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <label
-                    htmlFor={sliderId}
-                    className="block text-sm font-medium text-slate-800 truncate"
-                  >
-                    {label}
-                  </label>
-                  {hint && (
-                    <p className="mt-0.5 text-xs text-muted">{hint}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+        {criteria.map(({ key, label, icon: Icon, colorClass, iconClass = "text-slate-500" }) => {
+          const value = Number(values?.[key] ?? min);
+          const clamped = Math.min(Math.max(value, min), max);
+          const activeColor = colorClass || accentClass;
+
+          return (
+            <div
+              key={key}
+              className="rounded-card border border-slate-200 bg-surface-raised px-3 py-2.5 shadow-card"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  {Icon && (
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-card bg-slate-50 ${iconClass}`}>
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
                   )}
+                  <span className="truncate text-sm font-medium text-slate-800">{label}</span>
                 </div>
+                <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600" aria-live="polite">
+                  {clamped}<span className="font-medium text-slate-400">/{max}</span>
+                </span>
               </div>
-              <span
-                className="shrink-0 text-sm font-bold text-slate-900 tabular-nums"
-                aria-live="polite"
-              >
-                {clamped}
-                <span className="text-muted font-medium">{` / ${max}`}</span>
-              </span>
-            </div>
 
-            <div className="relative h-2 rounded-full bg-slate-200 overflow-hidden">
-              <div
-                className={`absolute inset-y-0 right-0 ${trackColor} transition-all duration-ui ease-ui`}
-                style={{ width: `${percent}%` }}
-                aria-hidden="true"
-              />
+              <div className="grid grid-cols-5 gap-1" dir="ltr" role="group" aria-label={label}>
+                {scores.map((score) => {
+                  const isSelected = score === clamped;
+                  return (
+                    <button
+                      key={score}
+                      type="button"
+                      onClick={() => onChange?.(key, score)}
+                      aria-label={`${label}: ${score} מתוך ${max}`}
+                      aria-pressed={isSelected}
+                      disabled={disabled}
+                      className={`h-7 rounded-button text-xs font-bold transition-all duration-ui ease-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${
+                        isSelected
+                          ? `${activeColor} text-white shadow-card`
+                          : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                      }`}
+                    >
+                      {score}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-
-            <input
-              id={sliderId}
-              type="range"
-              min={min}
-              max={max}
-              step={step}
-              value={clamped}
-              disabled={disabled}
-              onChange={handleChange(key)}
-              aria-label={label}
-              className="w-full h-2 -mt-2 appearance-none bg-transparent cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full disabled:cursor-not-allowed"
-              style={{ direction: "ltr" }}
-            />
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 };
 

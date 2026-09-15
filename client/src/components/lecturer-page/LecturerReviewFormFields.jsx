@@ -19,11 +19,11 @@ import Alert from "../common/Alert";
 // Consumes state + handlers from useLecturerReviewForm. Holds no business logic.
 
 const RATING_CRITERIA = [
-  { key: "clarity", label: "בהירות הוראה", icon: Eye, colorClass: "bg-blue-500" },
-  { key: "responsiveness", label: "התחשבות בסטודנטים", icon: Users, colorClass: "bg-emerald-500" },
-  { key: "availability", label: "זמינות", icon: Clock, colorClass: "bg-orange-500" },
-  { key: "organization", label: "ארגון השיעור", icon: Zap, colorClass: "bg-rose-500" },
-  { key: "knowledge", label: "עומק הידע", icon: Star, colorClass: "bg-amber-500" },
+  { key: "clarity", label: "בהירות הוראה", icon: Eye, colorClass: "bg-blue-500", iconClass: "text-blue-600" },
+  { key: "responsiveness", label: "התחשבות בסטודנטים", icon: Users, colorClass: "bg-emerald-500", iconClass: "text-emerald-600" },
+  { key: "availability", label: "זמינות", icon: Clock, colorClass: "bg-orange-500", iconClass: "text-orange-600" },
+  { key: "organization", label: "ארגון השיעור", icon: Zap, colorClass: "bg-rose-500", iconClass: "text-rose-600" },
+  { key: "knowledge", label: "עומק הידע", icon: Star, colorClass: "bg-amber-500", iconClass: "text-amber-600" },
 ];
 
 // react-select visual overrides to match the Phase 2 design tokens.
@@ -68,7 +68,7 @@ const CoursesPicker = ({
 }) => {
   if (loadingCourses) {
     return (
-      <div className="flex items-center justify-center py-4 text-muted">
+      <div className="flex items-center justify-center py-3 text-muted">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         <span className="mr-2 text-sm">טוען קורסים...</span>
       </div>
@@ -77,7 +77,7 @@ const CoursesPicker = ({
 
   if (courses.length === 0) {
     return (
-      <div className="text-center py-4 text-muted bg-surface-sunken rounded-card text-sm">
+      <div className="text-center py-3 text-muted bg-surface-sunken rounded-card text-sm">
         לא נמצאו קורסים עבור מרצה זה
       </div>
     );
@@ -86,7 +86,7 @@ const CoursesPicker = ({
   if (!isEdit && courses.length === 1) {
     const only = courses[0];
     return (
-      <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-card">
+      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-card">
         <div className="flex items-center gap-2 text-emerald-700">
           <Award className="w-5 h-5" aria-hidden="true" />
           <span className="font-medium">
@@ -128,28 +128,30 @@ const LecturerReviewFormFields = ({
   onSubmit,
 }) => {
   return (
-    <form id="lecturer-review-form" onSubmit={onSubmit} className="flex flex-col gap-5" dir="rtl">
+    <form id="lecturer-review-form" onSubmit={onSubmit} className="flex flex-col gap-3" dir="rtl">
       {error && <Alert type="error" message={error} />}
 
-      <div>
-        <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2">
-          <Award className="w-4 h-4 text-brand" aria-hidden="true" />
-          {isEdit ? "עדכן קורסים" : courses.length === 1 ? "קורס נבחר אוטומטית" : "בחר קורסים *"}
-        </label>
-        <CoursesPicker
-          isEdit={isEdit}
-          loadingCourses={loadingCourses}
-          courses={courses}
-          courseOptions={courseOptions}
-          selectedCourseOptions={selectedCourseOptions}
-          onCoursesChange={handleCoursesChange}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-end">
+        <div>
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-1.5">
+            <Award className="w-4 h-4 text-brand" aria-hidden="true" />
+            {isEdit ? "עדכן קורסים" : courses.length === 1 ? "קורס נבחר אוטומטית" : "בחר קורסים *"}
+          </label>
+          <CoursesPicker
+            isEdit={isEdit}
+            loadingCourses={loadingCourses}
+            courses={courses}
+            courseOptions={courseOptions}
+            selectedCourseOptions={selectedCourseOptions}
+            onCoursesChange={handleCoursesChange}
+          />
+        </div>
+
+        <AnonymousToggle
+          checked={formData.isAnonymous}
+          onChange={(next) => setField("isAnonymous", next)}
         />
       </div>
-
-      <AnonymousToggle
-        checked={formData.isAnonymous}
-        onChange={(next) => setField("isAnonymous", next)}
-      />
 
       <ReviewRatingSliders
         criteria={RATING_CRITERIA}
@@ -159,12 +161,13 @@ const LecturerReviewFormFields = ({
 
       <Input
         as="textarea"
-        rows={3}
+        rows={2}
         label="הערות נוספות (אופציונלי)"
         leftIcon={MessageCircle}
         placeholder="שתף את החוויה שלך מהמרצה..."
         value={formData.comment}
         onChange={(event) => setField("comment", event.target.value)}
+        className="resize-none"
       />
     </form>
   );

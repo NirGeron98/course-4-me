@@ -31,15 +31,15 @@ const AnonymousToggle = ({
     <label
       htmlFor={inputId}
       dir="rtl"
-      className={`flex items-center justify-between gap-4 rounded-card border border-slate-200 bg-surface-raised px-4 py-3 shadow-card transition-colors duration-ui ease-ui ${
+      className={`flex items-center justify-between gap-3 rounded-card border border-slate-200 bg-surface-raised px-3 py-2.5 shadow-card transition-colors duration-ui ease-ui ${
         disabled
           ? "opacity-60 cursor-not-allowed"
           : "hover:border-brand/40 cursor-pointer"
       }`}
     >
-      <div className="flex items-start gap-3 min-w-0">
+      <div className="flex items-start gap-2.5 min-w-0">
         <span
-          className={`shrink-0 mt-0.5 flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-ui ease-ui ${
+          className={`shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-full transition-colors duration-ui ease-ui ${
             checked ? "bg-brand/10 text-brand" : "bg-slate-100 text-slate-500"
           }`}
           aria-hidden="true"

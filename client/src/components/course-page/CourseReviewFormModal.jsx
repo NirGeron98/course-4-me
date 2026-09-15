@@ -43,6 +43,8 @@ const CourseReviewFormModal = ({
         title={form.isEdit ? "עריכת ביקורת קורס" : "כתיבת ביקורת קורס"}
         description={courseTitle}
         size="xl"
+        className="sm:!max-w-5xl"
+        contentClassName="px-4 sm:px-5 py-3 sm:py-3.5"
       >
         <CourseReviewFormFields
           formData={form.formData}
@@ -57,7 +59,7 @@ const CourseReviewFormModal = ({
           onSubmit={form.handleSubmit}
         />
 
-        <ModalFooter className="-mx-6 -mb-5 mt-6">
+        <ModalFooter className="-mx-4 sm:-mx-5 -mb-3 sm:-mb-3.5 mt-3 !py-2.5 sm:!py-3">
           <Button
             type="button"
             variant="secondary"

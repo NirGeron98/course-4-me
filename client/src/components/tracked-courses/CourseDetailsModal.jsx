@@ -31,9 +31,19 @@ const CourseDetailsModal = ({ course, onClose }) => {
 
   const allLecturers = getAllLecturers(course.lecturer || course.lecturers);
   const description = course.description || course.summary || "";
+  // Course descriptions commonly contain blank spacer lines. Collapse them so
+  // the same information takes only the space it needs in the compact modal.
+  const formattedDescription = description.replace(/\s*\n\s*\n+\s*/g, "\n").trim();
 
   return (
-    <Modal isOpen onClose={onClose} size="xl" showCloseButton={false}>
+    <Modal
+      isOpen
+      onClose={onClose}
+      size="xl"
+      showCloseButton={false}
+      scrollable={false}
+      className="sm:!max-h-[calc(100dvh-2rem)]"
+    >
         {/* Compact header: all identifying course information stays above the fold. */}
         <div className="bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 px-4 py-4 sm:px-6 sm:py-5 relative -mx-4 sm:-mx-6 -mt-4 sm:-mt-5">
           <button
@@ -156,8 +166,8 @@ const CourseDetailsModal = ({ course, onClose }) => {
                 </h3>
               </div>
 
-              <p className="text-gray-700 text-right leading-6 whitespace-pre-line text-sm font-medium">
-                {description}
+              <p className="text-gray-700 text-right leading-5 whitespace-pre-line text-[13px] sm:text-sm font-medium">
+                {formattedDescription}
               </p>
             </div>
           )}

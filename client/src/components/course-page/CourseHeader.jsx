@@ -63,126 +63,117 @@ const CourseHeader = ({ course, stats }) => {
                     </h1>
                 </div>
 
-                {/* Keep the rating in normal layout flow so no screen width can clip it. */}
-                <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 sm:gap-8">
-                    {/* Course Details */}
-                    <div className="flex flex-col items-center text-center flex-1 min-w-0 w-full">
-                        {/* Course Meta - Compact Pills */}
-                        <div className="flex flex-wrap gap-2 mb-6 justify-center items-center w-full">
-                            <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
-                                <Hash className="w-3.5 h-3.5" />
-                                {course.courseNumber}
+                {/* One centered course-information block keeps every detail visually connected to the title. */}
+                <div className="flex flex-col items-center gap-4 sm:gap-5">
+                    <section className="w-full max-w-4xl rounded-card-lg border border-white/20 bg-white/15 p-3 sm:p-4 shadow-card backdrop-blur-md" aria-label="פרטי הקורס">
+                        <dl className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                            <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                                <Hash className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
+                                <div className="text-right leading-tight">
+                                    <dt className="text-[11px] font-medium text-white/65">מספר קורס</dt>
+                                    <dd className="text-sm font-semibold" dir="ltr">{course.courseNumber}</dd>
+                                </div>
                             </div>
-                            <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
-                                <Award className="w-3.5 h-3.5" />
-                                {course.credits} נק"ז
+                            <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                                <Award className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
+                                <div className="text-right leading-tight">
+                                    <dt className="text-[11px] font-medium text-white/65">נקודות זכות</dt>
+                                    <dd className="text-sm font-semibold">{course.credits} נק"ז</dd>
+                                </div>
                             </div>
-                            <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
-                                <Building className="w-3.5 h-3.5" />
-                                {course.academicInstitution}
-                            </div>
-                            {course.department && (
-                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
-                                    <BookMarked className="w-3.5 h-3.5" />
-                                    {course.department}
+                            {course.academicInstitution && (
+                                <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                                    <Building className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
+                                    <div className="text-right leading-tight">
+                                        <dt className="text-[11px] font-medium text-white/65">מוסד לימודים</dt>
+                                        <dd className="text-sm font-semibold">{course.academicInstitution}</dd>
+                                    </div>
                                 </div>
                             )}
-                        </div>
-
-                        {/* Lecturers Section */}
-                        {lecturersToShow.length > 0 && (
-                            <div className="mb-6 w-full flex justify-center">
-                                <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-card p-4 shadow-card max-w-full">
-                                    <div className="flex flex-col xl:flex-row items-center gap-4">
-                                        <div className="flex items-center gap-2 text-white font-semibold whitespace-nowrap">
-                                            <Users className="w-4 h-4" />
-                                            <span>{course.lecturers.length > 1 ? 'מרצים:' : 'מרצה:'}</span>
-                                        </div>
-
-                                        <div className="flex flex-wrap gap-3 justify-center">
-                                            {lecturersToShow.map((lecturer, index) => (
-                                                <Link
-                                                    key={index}
-                                                    to={`/lecturer/${getLecturerSlug(lecturer)}`} className="bg-white/20 backdrop-blur-sm border border-white/20 rounded-card px-4 py-2 hover:bg-white/30 hover:scale-105 transition-all duration-ui group cursor-pointer"
-                                                >
-                                                    <span className="text-white font-medium group-hover:text-white/90">
-                                                        {lecturer.name}
-                                                    </span>
-                                                </Link>
-                                            ))}
-
-                                            {remainingLecturers > 0 && (
-                                                <button
-                                                    onClick={() => setShowAllLecturers(true)}
-                                                    className="bg-emerald-500/80 backdrop-blur-md border border-emerald-400/50 rounded-card px-4 py-2 shadow-card hover:bg-emerald-400/80 hover:scale-105 transition-all cursor-pointer"
-                                                >
-                                                    <span className="text-white font-semibold text-sm">
-                                                        +{remainingLecturers} מרצים נוספים
-                                                    </span>
-                                                </button>
-                                            )}
-                                        </div>
+                            {course.department && (
+                                <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                                    <BookMarked className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
+                                    <div className="text-right leading-tight">
+                                        <dt className="text-[11px] font-medium text-white/65">מחלקה</dt>
+                                        <dd className="text-sm font-semibold">{course.department}</dd>
                                     </div>
+                                </div>
+                            )}
+                        </dl>
+
+                        {lecturersToShow.length > 0 && (
+                            <div className="mt-3 flex flex-col items-center gap-2 border-t border-white/20 pt-3 sm:flex-row sm:justify-center">
+                                <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                                    <Users className="h-4 w-4" aria-hidden="true" />
+                                    <span>{course.lecturers.length > 1 ? 'מרצים:' : 'מרצה:'}</span>
+                                </div>
+                                <div className="flex flex-wrap justify-center gap-2">
+                                    {lecturersToShow.map((lecturer, index) => (
+                                        <Link
+                                            key={index}
+                                            to={`/lecturer/${getLecturerSlug(lecturer)}`}
+                                            className="rounded-card border border-white/20 bg-white/20 px-3 py-1.5 text-sm font-medium text-white transition-all duration-ui hover:bg-white/30 hover:scale-105"
+                                        >
+                                            {lecturer.name}
+                                        </Link>
+                                    ))}
+                                    {remainingLecturers > 0 && (
+                                        <button
+                                            onClick={() => setShowAllLecturers(true)}
+                                            className="rounded-card border border-emerald-300/50 bg-emerald-500/80 px-3 py-1.5 text-sm font-semibold text-white transition-all duration-ui hover:scale-105 hover:bg-emerald-400/80"
+                                        >
+                                            +{remainingLecturers} מרצים נוספים
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         )}
+                    </section>
 
-                        {/* All lecturers popup */}
-                        <Modal
-                            isOpen={showAllLecturers}
-                            onClose={() => setShowAllLecturers(false)}
-                            title={`כל המרצים של הקורס (${course.lecturers?.length || 0})`}
-                            size="xl"
-                        >
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                            {course.lecturers?.map((lecturer, index) => (
-                                                <Link
-                                                    key={index}
-                                                    to={`/lecturer/${getLecturerSlug(lecturer)}`} onClick={() => setShowAllLecturers(false)}
-                                                    className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-card p-4 hover:shadow-card hover:scale-105 transition-all duration-ui group"
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                                                            {lecturer.name.split(' ').map(word => word[0]).join('').slice(0, 2)}
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <p className="font-semibold text-gray-800 group-hover:text-emerald-700 transition-colors">
-                                                                {lecturer.name}
-                                                            </p>
-                                                            <p className="text-xs text-gray-500 mt-1">
-                                                                לחץ לצפייה בפרופיל
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </Link>
-                                            ))}
-                                        </div>
-                        </Modal>
-                    </div>
-
-                    {/* On wide screens this is shown beside the details; on smaller screens it stacks safely. */}
                     {displayRating !== null && (
-                    <div className="flex-shrink-0 w-full sm:w-auto">
-                        <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card p-6 shadow-card">
-                            <div className="text-center">
-                                <div className="text-3xl font-bold text-white mb-3">
-                                    {displayRating.toFixed(1)}
-                                </div>
-                                <div className="flex justify-center gap-1 mb-3">
-                                    {renderStars(displayRating, 'w-5 h-5')}
-                                </div>
-                                <div className="text-white/90 text-sm font-medium">
-                                    ציון ההמלצה מתוך {reviewsCount} ביקורות
-                                </div>
-                                <div className="text-white/70 text-xs mt-2 flex items-center justify-center gap-1">
-                                    <ThumbsUp className="w-3 h-3" />
-                                    <span>מבוסס על קריטריון ההמלצה בלבד</span>
+                        <div className="w-full sm:w-auto">
+                            <div className="rounded-card border border-white/30 bg-white/20 px-5 py-3 shadow-card backdrop-blur-md">
+                                <div className="text-center">
+                                    <div className="text-2xl font-bold text-white">{displayRating.toFixed(1)}</div>
+                                    <div className="my-1.5 flex justify-center gap-1">{renderStars(displayRating, 'h-4 w-4')}</div>
+                                    <div className="text-sm font-medium text-white/90">ציון ההמלצה מתוך {reviewsCount} ביקורות</div>
+                                    <div className="mt-1 flex items-center justify-center gap-1 text-xs text-white/70">
+                                        <ThumbsUp className="h-3 w-3" />
+                                        <span>מבוסס על קריטריון ההמלצה בלבד</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
                     )}
                 </div>
+
+                <Modal
+                    isOpen={showAllLecturers}
+                    onClose={() => setShowAllLecturers(false)}
+                    title={`כל המרצים של הקורס (${course.lecturers?.length || 0})`}
+                    size="xl"
+                >
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {course.lecturers?.map((lecturer, index) => (
+                            <Link
+                                key={index}
+                                to={`/lecturer/${getLecturerSlug(lecturer)}`}
+                                onClick={() => setShowAllLecturers(false)}
+                                className="group rounded-card border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-4 transition-all duration-ui hover:scale-105 hover:shadow-card"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-bold text-white">
+                                        {lecturer.name.split(' ').map(word => word[0]).join('').slice(0, 2)}
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-semibold text-gray-800 transition-colors group-hover:text-emerald-700">{lecturer.name}</p>
+                                        <p className="mt-1 text-xs text-gray-500">לחץ לצפייה בפרופיל</p>
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </Modal>
             </div>
         </div>
     );

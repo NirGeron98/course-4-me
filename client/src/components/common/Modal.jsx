@@ -35,6 +35,8 @@ const Modal = ({
   showCloseButton = true,
   initialFocusRef,
   className = "",
+  scrollable = true,
+  contentClassName = "",
 }) => {
   const modalIdRef = useRef(null);
   if (modalIdRef.current === null) {
@@ -137,7 +139,9 @@ const Modal = ({
                 </div>
               )}
 
-              <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5">{children}</div>
+              <div className={`flex-1 ${scrollable ? "overflow-y-auto overscroll-contain" : "overflow-y-hidden"} px-4 sm:px-6 py-4 sm:py-5 ${contentClassName}`}>
+                {children}
+              </div>
             </m.div>
           </m.div>
         )}
