@@ -124,6 +124,7 @@ const LecturerPage = ({ user }) => {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
+                        ...(user?.token && { 'Authorization': `Bearer ${user.token}` })
                     }
                 });
 
@@ -159,7 +160,7 @@ const LecturerPage = ({ user }) => {
         if (lecturer?._id) {
             fetchReviews();
         }
-    }, [lecturer?._id]);
+    }, [lecturer?._id, user?.token]);
 
     // Fetch courses data
     useEffect(() => {
@@ -169,7 +170,7 @@ const LecturerPage = ({ user }) => {
 
                 if (user?.token) {
                     const coursesResponse = await fetch(
-                        `${process.env.REACT_APP_API_BASE_URL}/api/courses`,
+                        `${process.env.REACT_APP_API_BASE_URL}/api/courses/by-lecturer/${lecturer._id}`,
                         {
                             method: 'GET',
                             headers: {
@@ -180,12 +181,7 @@ const LecturerPage = ({ user }) => {
                     );
 
                     if (coursesResponse.ok) {
-                        const allCourses = await coursesResponse.json();
-                        const lecturerCourses = allCourses.filter(course =>
-                            course.lecturers &&
-                            course.lecturers.some(lec => lec._id === lecturer._id)
-                        );
-                        setCourses(lecturerCourses);
+                        setCourses(await coursesResponse.json());
                     } else {
                         console.warn('Could not fetch courses - user may not be authenticated');
                         setCourses([]);

@@ -39,4 +39,9 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+// Public routes that tailor the response to the viewer: attaches the user when
+// a token is sent, and treats the request as signed out when it is not.
+const optionalAuth = (req, res, next) =>
+  req.headers.authorization ? protect(req, res, next) : next();
+
+module.exports = { protect, optionalAuth };

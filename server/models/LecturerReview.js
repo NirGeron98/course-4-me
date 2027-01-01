@@ -69,6 +69,8 @@ lecturerReviewSchema.index({ lecturer: 1, course: 1, user: 1 }, { unique: true, 
 lecturerReviewSchema.index({ lecturer: 1, user: 1, courses: 1 }, { unique: false });
 // Performance: list reviews by lecturer sorted by date
 lecturerReviewSchema.index({ lecturer: 1, createdAt: -1 });
+// "My reviews" query
+lecturerReviewSchema.index({ user: 1, createdAt: -1 });
 
 // Pre-save middleware to ensure backward compatibility
 lecturerReviewSchema.pre('save', function(next) {

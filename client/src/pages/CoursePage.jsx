@@ -69,7 +69,9 @@ const CoursePage = ({ user }) => {
         }
     };
 
-    if (loading || reviewsLoading) {
+    // Keep the page on screen while a refresh after a review runs.
+    const isOtherCourse = String(course?.courseNumber) !== courseNumber;
+    if ((loading && isOtherCourse) || (reviewsLoading && !error)) {
         return <LoadingSpinner message="טוען מידע על הקורס..." />;
     }
 
@@ -115,10 +117,11 @@ const CoursePage = ({ user }) => {
                     <CourseDescription course={course} />
                     <CourseReviewsSection
                         courseId={course._id}
+                        reviews={reviews}
+                        lecturers={course.lecturers || []}
                         courseTitle={course.title}
                         user={user}
-                        onShowReviewForm={handleShowReviewForm}
-                        onReviewDeleted={refreshAllData}
+                        onReviewsChanged={refreshAllData}
                     />
                 </div>
 
@@ -127,7 +130,7 @@ const CoursePage = ({ user }) => {
                     <QuickActions
                         onShowReviewForm={handleShowReviewForm}
                         courseId={course._id}
-                        courseName={course.title}
+                        reviews={reviews}
                         user={user}
                         onDataChanged={refreshAllData}
                     />

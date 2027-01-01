@@ -16,7 +16,6 @@ import { apiFetch, useApi } from "../hooks/useApi";
 import { useCourses } from "../hooks/useCourses";
 import { useTrackedCourses } from "../hooks/useTrackedCourses";
 import { useContactRequests } from "../hooks/useContactRequests";
-import { useMyReviews } from "../hooks/useMyReviews";
 import useResponsiveVisibleCount from "../hooks/useResponsiveVisibleCount";
 import { COURSE_MUTATED_EVENT } from "../contexts/CourseDataContext";
 
@@ -25,7 +24,6 @@ import { COURSE_MUTATED_EVENT } from "../contexts/CourseDataContext";
 const Dashboard = () => {
   const navigate = useNavigate();
 
-  const userId = typeof window !== "undefined" ? localStorage.getItem("userId") : null;
   const userFullName =
     typeof window !== "undefined"
       ? localStorage.getItem("userFullName") || "User"
@@ -49,12 +47,6 @@ const Dashboard = () => {
     loading: contactRequestsLoading,
     refetch: refetchContactRequests,
   } = useContactRequests();
-
-  const {
-    reviews: myReviews,
-    loading: reviewsLoading,
-    refetch: refetchReviews,
-  } = useMyReviews(userId);
 
   // Inline one-off resources (lecturers + tracked lecturers) via the base useApi hook.
   // Kept inline instead of a dedicated feature hook because they're only read here.
@@ -88,10 +80,9 @@ const Dashboard = () => {
   const stats = useMemo(
     () => ({
       coursesCount: trackedCourses.length,
-      reviewsCount: myReviews.length,
       contactRequestsCount: contactRequests.length,
     }),
-    [trackedCourses.length, myReviews.length, contactRequests.length]
+    [trackedCourses.length, contactRequests.length]
   );
 
   // Per-section loading flags so each section can render progressively
@@ -101,8 +92,7 @@ const Dashboard = () => {
     trackedCoursesLoading ||
     lecturersLoading ||
     trackedLecturersLoading ||
-    contactRequestsLoading ||
-    reviewsLoading;
+    contactRequestsLoading;
 
   // UI-only state.
   const visibleCount = useResponsiveVisibleCount();
@@ -124,7 +114,6 @@ const Dashboard = () => {
         refetchLecturers(),
         refetchTrackedLecturers(),
         refetchContactRequests(),
-        refetchReviews(),
       ]);
     } finally {
       setIsSecondaryLoading(false);
@@ -135,7 +124,6 @@ const Dashboard = () => {
     refetchLecturers,
     refetchTrackedLecturers,
     refetchContactRequests,
-    refetchReviews,
   ]);
 
   useEffect(() => {
@@ -165,19 +153,18 @@ const Dashboard = () => {
   // Global `courseMutated` broadcast — fired by any review/follow/unfollow
   // mutation via `CourseDataContext.broadcastCourseMutation`. When it fires
   // we refresh the dashboard slices that surface course aggregates so the
-  // carousels, tracked list and review counters all stay in sync without
+  // carousels and tracked list stay in sync without
   // a manual reload.
   useEffect(() => {
     const handleCourseMutated = () => {
       refetchCourses();
       refetchTrackedCourses();
-      refetchReviews();
     };
     window.addEventListener(COURSE_MUTATED_EVENT, handleCourseMutated);
     return () => {
       window.removeEventListener(COURSE_MUTATED_EVENT, handleCourseMutated);
     };
-  }, [refetchCourses, refetchTrackedCourses, refetchReviews]);
+  }, [refetchCourses, refetchTrackedCourses]);
 
   useEffect(() => {
     document.title = "דף הבית - Course4Me";

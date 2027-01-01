@@ -20,8 +20,8 @@ export const useMyReviews = (userId) => {
     async ({ signal }) => {
       if (!userId) return [];
       const [courseReviews, lecturerReviews] = await Promise.all([
-        apiFetch("/api/reviews", { signal }).catch(() => []),
-        apiFetch("/api/lecturer-reviews", { signal }).catch(() => []),
+        apiFetch("/api/reviews?mine=true", { signal }).catch(() => []),
+        apiFetch("/api/lecturer-reviews?mine=true", { signal }).catch(() => []),
       ]);
       const mine = [
         ...tagReviews(
