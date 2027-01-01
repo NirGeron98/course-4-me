@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HeartHandshake, Plus, Check, Copy, Scale } from 'lucide-react';
+import { Heart, Plus, Check, Scale, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import ExistingReviewModal from '../common/ExistingReviewModal';
 import Button from '../common/Button';
@@ -171,85 +171,35 @@ const CourseQuickActions = ({ onShowReviewForm, courseId, courseNumber, reviews,
 
     return (
         <>
-            <div className="bg-white rounded-card-lg shadow-card p-3 sm:p-6">
-                <h3 className="sr-only sm:not-sr-only sm:!mb-4 text-xl font-bold text-gray-800">פעולות מהירות</h3>
-
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-3">
-                    {!isFollowing && (
-                        <Button
-                            onClick={handleFollowToggle}
-                            loading={isLoading}
-                            leftIcon={HeartHandshake}
-                            fullWidth
-                            size="lg"
-                        >
-                            {isLoading ? 'מוסיף למעקב...' : 'הוסף למעקב'}
-                        </Button>
-                    )}
-
-                    {isFollowing && (
-                        <Button
-                            variant="secondary"
-                            onClick={handleFollowToggle}
-                            loading={isLoading}
-                            leftIcon={Check}
-                            fullWidth
-                            size="lg"
-                        >
-                            {isLoading ? 'מסיר מהמעקב...' : 'הסר מהמעקב'}
-                        </Button>
-                    )}
-
-                    <Button
-                        onClick={handleWriteReviewClick}
-                        leftIcon={Plus}
-                        fullWidth
-                        size="lg"
-                    >
-                        כתוב ביקורת
-                    </Button>
-
-                    <Button
-                        as={Link}
-                        to={comparisonPath([courseNumber])}
-                        variant="secondary"
-                        leftIcon={Scale}
-                        fullWidth
-                        size="lg"
-                    >
-                        השוואת קורסים
-                    </Button>
-
-                    <button 
-                        onClick={handleShare}
-                        className={`w-full py-2 sm:py-3 rounded-card transition-all duration-ui flex items-center justify-center gap-2 ${
-                            copySuccess 
-                                ? 'bg-green-500 text-white' 
-                                : 'bg-gray-500 hover:bg-gray-600 text-white'
-                        }`}
-                    >
-                        {copySuccess ? (
-                            <>
-                                <Check className="w-5 h-5" />
-                                הקישור הועתק בהצלחה!
-                            </>
-                        ) : (
-                            <>
-                                <Copy className="w-5 h-5" />
-                                שתף עם חברים
-                            </>
-                        )}
-                    </button>
-                </div>
-
-                {copySuccess && (
-                    <div className="mt-3 p-3 bg-blue-50 rounded-card">
-                        <p className="text-sm text-blue-700 text-center">
-                            חברים שיקבלו את הקישור יצטרכו להתחבר למערכת כדי לצפות בפרטים
-                        </p>
-                    </div>
-                )}
+            <div className="flex flex-wrap gap-2.5">
+                <Button variant="banner" size="lg" leftIcon={Plus} onClick={handleWriteReviewClick}>
+                    כתוב ביקורת
+                </Button>
+                <Button
+                    variant="bannerGhost"
+                    size="lg"
+                    leftIcon={isFollowing ? Check : Heart}
+                    loading={isLoading}
+                    onClick={handleFollowToggle}
+                    aria-label={isFollowing ? 'במעקב, לחיצה תסיר מהמעקב' : undefined}
+                >
+                    {isFollowing ? 'במעקב' : 'הוסף למעקב'}
+                </Button>
+                <Button as={Link} to={comparisonPath([courseNumber])} variant="bannerGhost" size="lg" leftIcon={Scale}>
+                    השווה
+                </Button>
+                <Button variant="bannerGhost" size="lg" leftIcon={copySuccess ? Check : Share2} onClick={handleShare}>
+                    {copySuccess ? 'הקישור הועתק' : 'שתף'}
+                </Button>
             </div>
+
+            <p role="status" className="text-sm font-medium">
+                {copySuccess && (
+                    <span className="mt-3 block">
+                        חברים שיקבלו את הקישור יצטרכו להתחבר למערכת כדי לצפות בפרטים
+                    </span>
+                )}
+            </p>
 
             {/* Existing Review Modal */}
             {showExistingReviewModal && userExistingReview && (

@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
-import { MessageCircle, Plus, Loader2, Shield } from 'lucide-react';
+import { MessageCircle, Plus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../hooks/useApi';
 import ExistingReviewModal from '../common/ExistingReviewModal';
 import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
+import Button from '../common/Button';
 import EmptyState from '../common/EmptyState';
 import ReviewCard, { getDisplayName } from '../common/ReviewCard';
 import ReviewFilterBar from '../common/ReviewFilterBar';
 
 const RATING_FIELDS = [
-    { key: 'clarity', label: 'בהירות הוראה', textClass: 'text-blue-600' },
-    { key: 'responsiveness', label: 'התחשבות', textClass: 'text-green-600' },
-    { key: 'availability', label: 'זמינות', textClass: 'text-orange-600' },
-    { key: 'organization', label: 'ארגון השיעור', textClass: 'text-red-600' },
-    { key: 'knowledge', label: 'עומק הידע', textClass: 'text-yellow-600' },
+    { key: 'clarity', label: 'בהירות הוראה' },
+    { key: 'responsiveness', label: 'התחשבות' },
+    { key: 'availability', label: 'זמינות' },
+    { key: 'organization', label: 'ארגון השיעור' },
+    { key: 'knowledge', label: 'עומק הידע' },
 ];
 
 const LecturerReviewsSection = ({
@@ -117,7 +118,7 @@ const LecturerReviewsSection = ({
 
     if (reviewsLoading) {
         return (
-            <div className="bg-white rounded-card-lg shadow-card p-6">
+            <div className="bg-surface-raised rounded-card-lg shadow-card p-6">
                 <div className="text-center py-8">
                     <Loader2 className="w-8 h-8 text-accent-lecturer animate-spin mx-auto mb-4" />
                     <p className="text-muted">טוען ביקורות...</p>
@@ -128,29 +129,22 @@ const LecturerReviewsSection = ({
 
     return (
         <>
-            <div className="bg-white rounded-card-lg shadow-card p-4 sm:p-6" dir="rtl">
+            <section dir="rtl">
                 {/* Header */}
                 <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-                    <h2 className="text-lg sm:text-2xl font-bold text-slate-900 flex items-center gap-2 sm:gap-3">
-                        <MessageCircle className="w-6 h-6 text-accent-lecturer" aria-hidden="true" />
+                    <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-slate-900 sm:text-2xl">
                         ביקורות סטודנטים ({reviews.length})
                         {isAdmin && (
                             <span className="text-xs bg-danger-soft text-danger px-2 py-1 rounded-full flex items-center gap-1">
-                                <Shield className="w-3 h-3" aria-hidden="true" />
                                 אדמין
                             </span>
                         )}
                     </h2>
 
                     {user && (
-                        <button
-                            onClick={handleWriteReviewClick}
-                            className="bg-accent-lecturer hover:bg-accent-lecturer-strong text-white px-4 py-2 rounded-card flex items-center gap-2 transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-lecturer"
-                            aria-label="כתוב ביקורת"
-                        >
-                            <Plus className="w-4 h-4" aria-hidden="true" />
-                            <span className="hidden sm:inline">כתוב ביקורת</span>
-                        </button>
+                        <Button variant="lecturer" size="sm" leftIcon={Plus} onClick={handleWriteReviewClick}>
+                            כתוב ביקורת
+                        </Button>
                     )}
                 </div>
 
@@ -204,10 +198,9 @@ const LecturerReviewsSection = ({
                                     accent="lecturer"
                                     contextLabel={review.course?.title || 'קורס לא ידוע'}
                                     overallRating={parseFloat(overallRating) || 0}
-                                    ratings={RATING_FIELDS.map(({ key, label, textClass }) => ({
+                                    ratings={RATING_FIELDS.map(({ key, label }) => ({
                                         label,
                                         value: review[key] || 0,
-                                        textClass,
                                     }))}
                                     canEdit={canEditReview(review)}
                                     canDelete={canDeleteReview(review)}
@@ -219,7 +212,7 @@ const LecturerReviewsSection = ({
                         })}
                     </div>
                 )}
-            </div>
+            </section>
 
             {/* Existing Review Modal */}
             {showExistingReviewModal && userExistingReview && (

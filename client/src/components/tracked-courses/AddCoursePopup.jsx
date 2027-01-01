@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { apiFetch } from "../../hooks/useApi";
-import { Search, X, BookOpen, AlertCircle, Loader2 } from "lucide-react";
+import { Search, BookOpen, Loader2 } from "lucide-react";
 import CourseItem from "./CourseItem";
-import CourseDetailsModal from "./CourseDetailsModal";
+import Alert from "../common/Alert";
+import Input from "../common/Input";
 import Modal from "../common/Modal";
 import EmptyState from "../common/EmptyState";
 
@@ -12,7 +13,6 @@ const AddCoursePopup = ({ onClose, onCourseAdded, user }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredCourses, setFilteredCourses] = useState([]);
   const [error, setError] = useState("");
-  const [detailsCourse, setDetailsCourse] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -164,132 +164,56 @@ const AddCoursePopup = ({ onClose, onCourseAdded, user }) => {
   };
 
   return (
-    <>
-      <Modal
-        isOpen
-        onClose={handleClose}
-        size="lg"
-        showCloseButton={false}
-        closeOnBackdrop={!isAdding}
-      >
-          <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 p-6 relative -mx-4 sm:-mx-6 -mt-4 sm:-mt-5">
-            <button
-              onClick={handleClose}
-              disabled={isAdding}
-              className="absolute top-4 left-4 text-white hover:text-emerald-200 transition-colors duration-ui bg-white/20 rounded-full p-2 hover:bg-white/30 disabled:opacity-50"
-              aria-label="סגור"
-            >
-              <X className="w-5 h-5" />
-            </button>
+    <Modal
+      isOpen
+      onClose={handleClose}
+      title="הוסף קורס למעקב"
+      description="חפש ובחר את הקורס שברצונך לעקוב אחריו"
+      size="lg"
+      closeOnBackdrop={!isAdding}
+    >
+      <Input
+        type="search"
+        aria-label="חיפוש קורס"
+        leftIcon={Search}
+        placeholder="שם קורס, מספר, מרצה או מחלקה..."
+        value={searchTerm}
+        onChange={(e) => {
+          setSearchTerm(e.target.value);
+          setError("");
+        }}
+        autoFocus
+        disabled={isAdding}
+      />
 
-            <div className="flex items-center space-x-4 ml-12">
-              <div className="ml-3 bg-white/20 rounded-full p-3">
-                <BookOpen className="w-8 h-8 text-white" />
-              </div>
-              <div className="flex-1 text-right">
-                <h2 className="text-2xl font-bold text-white mb-2">הוסף קורס למעקב</h2>
-                <p className="text-emerald-100">חפש ובחר את הקורס שברצונך לעקוב אחריו</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 bg-gray-50 border-b -mx-4 sm:-mx-6">
-            <div className="relative">
-              <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-emerald-500">
-                <Search className="w-5 h-5" />
-              </div>
-              <input
-                type="text"
-                placeholder="חפש לפי שם קורס, מספר קורס, מרצה או מחלקה..."
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setError("");
-                }}
-                className="w-full bg-white border-2 border-gray-200 rounded-card-lg py-4 pr-12 pl-4 text-right text-gray-700 placeholder-gray-400 focus:outline-none focus:border-emerald-400 focus:bg-white transition-all duration-ui"
-                autoFocus
-                disabled={isAdding}
-              />
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-hidden">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="text-center">
-                  <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mx-auto mb-4" />
-                  <p className="text-gray-600">טוען קורסים...</p>
-                </div>
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="text-center">
-                  <div className="bg-red-100 rounded-full p-3 w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                    <AlertCircle className="w-8 h-8 text-red-500" />
-                  </div>
-                  <p className="text-red-600 font-medium">{error}</p>
-                </div>
-              </div>
-            ) : filteredCourses.length === 0 && searchTerm ? (
-              <div className="py-6">
-                <EmptyState
-                  icon={Search}
-                  title="לא נמצאו קורסים התואמים לחיפוש"
-                  description="נסה מילות חיפוש אחרות"
-                  className="border-0 bg-transparent"
-                />
-              </div>
-            ) : filteredCourses.length === 0 && !searchTerm ? (
-              <div className="py-6">
-                <EmptyState
-                  icon={BookOpen}
-                  title="אתה עוקב אחרי כל הקורסים!"
-                  description="אין קורסים נוספים להוספה"
-                  className="border-0 bg-transparent"
-                />
-              </div>
-            ) : (
-              <div className="overflow-y-auto max-h-96 p-6">
-                <div className="space-y-3">
-                  {filteredCourses.map((course) => (
-                    <CourseItem
-                      key={course._id}
-                      course={course}
-                      onViewDetails={setDetailsCourse}
-                      onAdd={handleAddCourse}
-                      isAdding={isAdding}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {!isLoading && !error && (
-            <div className="border-t bg-gray-50 p-6 -mx-4 sm:-mx-6 -mb-4 sm:-mb-5">
-              <div className="flex justify-between items-center">
-                <div className="text-sm text-gray-600">
-                  {filteredCourses.length} קורסים זמינים להוספה
-                </div>
-                <button
-                  onClick={handleClose}
-                  disabled={isAdding}
-                  className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-card font-medium transition-colors duration-ui disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                >
-                  {isAdding ? "מוסיף..." : "ביטול"}
-                </button>
-              </div>
-            </div>
-          )}
-      </Modal>
-
-      {detailsCourse && (
-        <CourseDetailsModal
-          course={detailsCourse}
-          onClose={() => setDetailsCourse(null)}
-        />
+      {!isLoading && !error && (
+        <p className="mb-2 mt-3 text-sm text-muted" role="status">
+          {filteredCourses.length} קורסים זמינים להוספה
+        </p>
       )}
-    </>
+
+      {isLoading ? (
+        <div className="flex items-center justify-center gap-2 py-12 text-muted" role="status">
+          <Loader2 className="h-6 w-6 animate-spin text-brand" aria-hidden="true" />
+          טוען קורסים...
+        </div>
+      ) : error ? (
+        <Alert type="error" message={error} className="mt-4" />
+      ) : filteredCourses.length === 0 ? (
+        <EmptyState
+          icon={searchTerm ? Search : BookOpen}
+          title={searchTerm ? "לא נמצאו קורסים התואמים לחיפוש" : "אתה עוקב אחרי כל הקורסים!"}
+          description={searchTerm ? "נסה מילות חיפוש אחרות" : "אין קורסים נוספים להוספה"}
+          className="border-0"
+        />
+      ) : (
+        <div className="space-y-2">
+          {filteredCourses.map((course) => (
+            <CourseItem key={course._id} course={course} onAdd={handleAddCourse} isAdding={isAdding} />
+          ))}
+        </div>
+      )}
+    </Modal>
   );
 };
 

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { User, AlertCircle, Star } from 'lucide-react';
+import { User, AlertCircle } from 'lucide-react';
 import LecturerReviewFormModal from '../components/lecturer-page/LecturerReviewFormModal';
 import LecturerHeader from '../components/lecturer-page/LecturerHeader';
 import LecturerReviewsSection from '../components/lecturer-page/LecturerReviewsSection';
 import LecturerStatisticsCard from '../components/lecturer-page/LecturerStatisticsCard';
+import LecturerCourses from '../components/lecturer-page/LecturerCourses';
 import LecturerQuickActions from '../components/lecturer-page/LecturerQuickActions';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
@@ -282,28 +283,6 @@ const LecturerPage = ({ user }) => {
         setShowReviewForm(true);
     };
 
-    const renderStars = (rating, size = 'w-4 h-4') => {
-        const stars = [];
-        const numRating = parseFloat(rating) || 0;
-        const fullStars = Math.floor(numRating);
-        const hasHalfStar = numRating % 1 >= 0.5;
-
-        for (let i = 0; i < fullStars; i++) {
-            stars.push(<Star key={i} className={`${size} fill-yellow-400 text-yellow-400`} />);
-        }
-
-        if (hasHalfStar) {
-            stars.push(<Star key="half" className={`${size} fill-yellow-200 text-yellow-400`} />);
-        }
-
-        const emptyStars = 5 - Math.ceil(numRating);
-        for (let i = 0; i < emptyStars; i++) {
-            stars.push(<Star key={`empty-${i}`} className={`${size} text-gray-300`} />);
-        }
-
-        return stars;
-    };
-
     // Show loading screen until all data is ready
     if (loading) {
         return <LoadingSpinner message="טוען מידע על המרצה" />;
@@ -311,11 +290,11 @@ const LecturerPage = ({ user }) => {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-100 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-surface flex items-center justify-center p-4">
                 <div className="text-center">
-                    <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">שגיאה בטעינת המרצה</h1>
-                    <p className="text-gray-600 mb-6">{error}</p>
+                    <AlertCircle className="h-12 w-12 text-danger mx-auto mb-4" />
+                    <h1 className="text-2xl font-bold text-slate-800 mb-2">שגיאה בטעינת המרצה</h1>
+                    <p className="text-slate-600 mb-6">{error}</p>
                     <Button onClick={() => navigate(-1)}>
                         חזור אחורה
                     </Button>
@@ -326,11 +305,11 @@ const LecturerPage = ({ user }) => {
 
     if (!lecturer) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-100 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-surface flex items-center justify-center p-4">
                 <div className="text-center">
-                    <User className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">מרצה לא נמצא</h1>
-                    <p className="text-gray-600 mb-6">המרצה שחיפשת לא קיים במערכת</p>
+                    <User className="h-12 w-12 text-danger mx-auto mb-4" />
+                    <h1 className="text-2xl font-bold text-slate-800 mb-2">מרצה לא נמצא</h1>
+                    <p className="text-slate-600 mb-6">המרצה שחיפשת לא קיים במערכת</p>
                     <Button onClick={() => navigate('/')}>
                         חזור לדף הבית
                     </Button>
@@ -344,14 +323,27 @@ const LecturerPage = ({ user }) => {
 
     return (
         <PageLayout
-            accent="purple"
-            width="max-w-7xl"
             header={
-                <LecturerHeader lecturer={lecturer} courses={courses} reviews={reviews} renderStars={renderStars} />
+                <LecturerHeader
+                    lecturer={lecturer}
+                    reviews={reviews}
+                    actions={
+                        <LecturerQuickActions
+                            onShowReviewForm={() => setShowReviewForm(true)}
+                            lecturerId={lecturer?._id}
+                            lecturerName={lecturer?.name}
+                            user={user}
+                            reviews={reviews}
+                            onEditReview={handleEditReview}
+                        />
+                    }
+                />
             }
         >
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-                <div className="order-3 min-w-0 lg:order-none lg:col-span-2">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+                <LecturerStatisticsCard stats={stats} />
+                <div className="min-w-0 space-y-8">
+                    <LecturerCourses courses={courses} />
                     <LecturerReviewsSection
                         reviews={reviews}
                         courses={courses}
@@ -366,21 +358,6 @@ const LecturerPage = ({ user }) => {
                         user={user}
                         lecturerId={lecturer?._id}
                         onReviewDeleted={handleReviewDeleted}
-                    />
-                </div>
-
-                <div className="order-1 min-w-0 space-y-4 sm:space-y-6 lg:order-none">
-                    {stats && (
-                        <LecturerStatisticsCard stats={stats} renderStars={renderStars} />
-                    )}
-
-                    <LecturerQuickActions
-                        onShowReviewForm={() => setShowReviewForm(true)}
-                        lecturerId={lecturer?._id}
-                        lecturerName={lecturer?.name}
-                        user={user}
-                        reviews={reviews}
-                        onEditReview={handleEditReview}
                     />
                 </div>
             </div>

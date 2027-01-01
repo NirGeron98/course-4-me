@@ -3,6 +3,7 @@ import { Save, User, Mail, Calendar, Trash2, Edit3 } from "lucide-react";
 import Modal, { ModalFooter } from "../../common/Modal";
 import Button from "../../common/Button";
 import Input from "../../common/Input";
+import Select from "../../common/Select";
 import Alert from "../../common/Alert";
 import StatusBadge, { getSubjectLabel } from "./StatusBadge";
 
@@ -85,7 +86,7 @@ const ContactRequestDetailsModal = ({
           </span>
         </div>
 
-        <div className="bg-surface-sunken rounded-card p-3 text-sm text-slate-700 border border-slate-100">
+        <div className="bg-surface-sunken rounded-card p-4 text-slate-700">
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted mb-2">
             <span className="inline-flex items-center gap-1">
               <User className="w-3.5 h-3.5" aria-hidden="true" />
@@ -100,23 +101,25 @@ const ContactRequestDetailsModal = ({
         </div>
 
         {request.adminResponse && (
-          <div className="border border-emerald-100 bg-emerald-50/40 rounded-card p-3">
+          <div className="rounded-card bg-brand-tint p-4">
             <div className="flex items-center justify-between mb-2">
-              <h5 className="text-sm font-semibold text-emerald-700">תגובה קיימת</h5>
+              <h5 className="text-sm font-semibold text-brand">תגובה קיימת</h5>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setEditingResponse((prev) => !prev)}
-                  className="p-1.5 text-slate-500 hover:text-brand hover:bg-brand/10 rounded-button transition-colors duration-ui ease-ui"
+                  className="p-1.5 text-slate-500 hover:text-brand hover:bg-brand-soft rounded-button transition-colors duration-ui ease-ui"
                   title="ערוך תגובה"
+                  aria-label="ערוך תגובה"
                 >
                   <Edit3 className="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onDeleteResponse?.(request._id)}
-                  className="p-1.5 text-slate-500 hover:text-danger hover:bg-danger/10 rounded-button transition-colors duration-ui ease-ui"
+                  className="p-1.5 text-slate-500 hover:text-danger hover:bg-danger-soft rounded-button transition-colors duration-ui ease-ui"
                   title="מחק תגובה"
+                  aria-label="מחק תגובה"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -159,23 +162,14 @@ const ContactRequestDetailsModal = ({
         <div className="border-t border-slate-200 pt-4 space-y-3">
           <h5 className="text-sm font-semibold text-slate-800">עדכון הפנייה</h5>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                סטטוס חדש
-              </label>
-              <select
-                value={statusDraft}
-                onChange={(event) => setStatusDraft(event.target.value)}
-                className="w-full rounded-button bg-surface-raised border border-slate-300 text-sm px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:border-brand"
-              >
-                <option value="">בחר סטטוס...</option>
-                {STATUS_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select label="סטטוס חדש" value={statusDraft} onChange={(event) => setStatusDraft(event.target.value)}>
+              <option value="">בחר סטטוס...</option>
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
           </div>
           <Input
             as="textarea"
@@ -190,7 +184,7 @@ const ContactRequestDetailsModal = ({
         </div>
       </div>
 
-      <ModalFooter className="-mx-6 -mb-5 mt-6">
+      <ModalFooter className="-mx-4 -mb-4 mt-6 sm:-mx-6 sm:-mb-5">
         <Button
           type="button"
           variant="danger"

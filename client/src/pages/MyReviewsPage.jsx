@@ -220,7 +220,7 @@ const MyReviewsPage = ({ user }) => {
   );
 
   return (
-    <PageLayout accent="slate" width="max-w-screen-2xl" header={hero}>
+    <PageLayout header={hero}>
         {error && <Alert type="error" message={error} className="mb-4" />}
 
         {loading ? (

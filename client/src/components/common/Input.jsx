@@ -14,7 +14,7 @@ const BASE_FIELD =
   "w-full rounded-button bg-surface-raised border text-slate-900 placeholder-slate-400 " +
   "transition-colors duration-ui ease-ui " +
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 " +
-  "disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed";
+  "disabled:bg-slate-100 disabled:text-slate-700 disabled:cursor-not-allowed";
 
 const NEUTRAL_BORDER =
   "border-slate-300 hover:border-slate-400 focus-visible:border-brand focus-visible:ring-brand/40";
@@ -25,7 +25,7 @@ const DANGER_BORDER =
 // Mobile gets the 16px/44px treatment: text-base prevents iOS from zooming on
 // focus, min-h-11 gives a proper touch target. Desktop keeps the tighter look.
 const SIZE_CLASS =
-  "text-base sm:text-sm px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px]";
+  "text-base sm:text-sm px-3 py-2.5 sm:py-2 min-h-[48px] sm:min-h-[44px]";
 
 const Input = React.forwardRef(function Input(
   {

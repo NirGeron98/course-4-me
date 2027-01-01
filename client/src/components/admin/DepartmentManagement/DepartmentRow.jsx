@@ -19,7 +19,7 @@ export const departmentColumns = [
     key: "code",
     header: "קוד",
     render: (row) => (
-      <span className="inline-block px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-800 rounded-full">
+      <span className="tabular-nums text-slate-800">
         {row.code}
       </span>
     ),

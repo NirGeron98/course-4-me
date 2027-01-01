@@ -1,15 +1,16 @@
-// Navbar — app-wide top navigation. Token colors only, aria-current on the
-// active link, and a mobile sheet that closes on Esc, outside click, and
-// route change.
+// Navbar — app-wide top navigation: links, theme toggle and a user menu. Below
+// the lg breakpoint the links move into that menu. The menu closes on Esc,
+// outside click, and route change.
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { User, BookOpen, Settings, LogOut, Menu, X, Home, Shield, UserCheck, Heart, Search, MessageCircle, HelpCircle } from "lucide-react";
+import { User, BookOpen, LogOut, Menu, X, Home, Shield, GraduationCap, Search, Scale, MessageCircle, HelpCircle, Plus } from "lucide-react";
 import ContactModal from "./ContactModal";
+import ThemeToggle from "./ThemeToggle";
 
 const Navbar = ({ user, onLogout }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const navRef = useRef(null);
 
@@ -18,21 +19,21 @@ const Navbar = ({ user, onLogout }) => {
   const requiresPasswordReset = user?.requiresPasswordReset || localStorage.getItem("requiresPasswordReset") === "true";
   const shouldShowNavbar = user && !authPages.includes(location.pathname) && !requiresPasswordReset;
 
-  // Close the mobile sheet whenever the route changes.
+  // Close the menu whenever the route changes.
   useEffect(() => {
-    setIsMobileMenuOpen(false);
+    setIsMenuOpen(false);
   }, [location.pathname]);
 
-  // Close on Escape and on clicks outside the nav while the sheet is open.
+  // Close on Escape and on clicks outside the nav while the menu is open.
   useEffect(() => {
-    if (!isMobileMenuOpen) return;
+    if (!isMenuOpen) return;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setIsMobileMenuOpen(false);
+      if (e.key === "Escape") setIsMenuOpen(false);
     };
     const handlePointerDown = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setIsMobileMenuOpen(false);
+        setIsMenuOpen(false);
       }
     };
 
@@ -44,7 +45,7 @@ const Navbar = ({ user, onLogout }) => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("touchstart", handlePointerDown);
     };
-  }, [isMobileMenuOpen]);
+  }, [isMenuOpen]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -55,297 +56,136 @@ const Navbar = ({ user, onLogout }) => {
     navigate("/login");
   };
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const isActivePage = (path) => {
-    return location.pathname === path;
-  };
-
-  // Navigate to profile when clicking on user name
-  const handleUserNameClick = () => {
-    navigate("/profile");
-  };
-
   if (!shouldShowNavbar) {
     return null;
   }
 
-  // Navigation items with shorter labels for better fitting
+  const isActivePage = (path) => location.pathname === path;
+  const isAdmin = user?.user?.role === "admin";
+  const fullName = user?.user?.fullName || user?.fullName || user?.name || "משתמש";
+
   const navItems = [
-    {
-      path: "/dashboard",
-      label: "בית",
-      fullLabel: "דף הבית",
-      icon: Home
-    },
-    {
-      path: "/search",
-      label: "חיפוש",
-      fullLabel: "חיפוש מתקדם",
-      icon: Search
-    },
-    {
-      path: "/my-reviews",
-      label: "ביקורות",
-      fullLabel: "הביקורות שלי",
-      icon: MessageCircle
-    },
-    {
-      path: "/my-contact-requests",
-      label: "פניות",
-      fullLabel: "הפניות שלי",
-      icon: HelpCircle
-    },
-    {
-      path: "/lecturers",
-      label: "מרצים",
-      fullLabel: "המרצים שלי",
-      icon: UserCheck
-    },
-    {
-      path: "/tracked-courses",
-      label: "קורסים",
-      fullLabel: "הקורסים שלי",
-      icon: Heart
-    }
+    { path: "/dashboard", label: "בית", icon: Home },
+    { path: "/search", label: "חיפוש", icon: Search },
+    { path: "/compare", label: "השוואה", icon: Scale },
+    { path: "/tracked-courses", label: "הקורסים שלי", icon: BookOpen },
+    { path: "/lecturers", label: "המרצים שלי", icon: GraduationCap },
+    { path: "/my-reviews", label: "ביקורות", icon: MessageCircle },
+    ...(isAdmin ? [{ path: "/admin", label: "ניהול", icon: Shield }] : []),
+  ];
+  const userItems = [
+    { path: "/profile", label: "הפרופיל שלי", icon: User },
+    { path: "/my-contact-requests", label: "הפניות שלי", icon: HelpCircle },
   ];
 
-  // Add admin link if user is admin
-  if (user?.user?.role === "admin") {
-    navItems.push({
-      path: "/admin",
-      label: "ניהול",
-      fullLabel: "ניהול מערכת",
-      icon: Shield
-    });
-  }
+  const focusClass = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+  const menuRowClass = `flex min-h-[44px] w-full items-center gap-3 rounded-button px-3 text-right font-medium transition-colors duration-ui ${focusClass}`;
 
-  const linkClass = (path) =>
-    isActivePage(path)
-      ? 'bg-slate-100 text-slate-900 shadow-card'
-      : path === '/admin'
-        ? 'text-accent-lecturer hover:text-accent-lecturer-strong hover:bg-accent-lecturer-tint'
-        : 'text-muted hover:text-slate-800 hover:bg-slate-50';
+  const renderMenuLink = ({ path, label, icon: Icon }) => (
+    <Link
+      key={path}
+      to={path}
+      onClick={() => setIsMenuOpen(false)}
+      aria-current={isActivePage(path) ? "page" : undefined}
+      className={`${menuRowClass} ${
+        isActivePage(path) ? "bg-brand-tint text-brand" : "text-slate-800 hover:bg-slate-100"
+      }`}
+    >
+      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+      {label}
+    </Link>
+  );
 
   return (
-    <nav ref={navRef} className="bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-card sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
-        <div className="flex items-center justify-between h-16" dir="rtl">
+    <>
+      <nav ref={navRef} className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md" dir="rtl" aria-label="ניווט ראשי">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[4.5rem] sm:px-6 lg:px-8">
+          <Link
+            to="/dashboard"
+            className={`rounded-button text-xl font-extrabold text-slate-900 sm:text-2xl ${focusClass}`}
+          >
+            {'Course4Me'}
+          </Link>
 
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-2.5 group rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              <div className="bg-gradient-to-r from-slate-600 to-slate-700 rounded-card p-2 shadow-card group-hover:shadow-card-hover transition-all duration-ui">
-                <BookOpen className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
-              </div>
-              <span className="hidden sm:inline text-xl lg:text-2xl font-bold bg-gradient-to-r from-slate-700 to-slate-800 bg-clip-text text-transparent">
-                {'Course4Me'}
-              </span>
-            </Link>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex flex-1 justify-center min-w-0 mx-4">
-            <div className="flex items-center gap-x-1 xl:gap-x-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    aria-current={isActivePage(item.path) ? "page" : undefined}
-                    className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-card font-medium transition-all duration-ui whitespace-nowrap text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${linkClass(item.path)}`}
-                    title={item.fullLabel}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Medium screens navigation (tablet) */}
-          <div className="hidden md:flex lg:hidden flex-1 justify-center mx-4">
-            <div className="flex items-center gap-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    aria-current={isActivePage(item.path) ? "page" : undefined}
-                    aria-label={item.fullLabel}
-                    className={`flex items-center justify-center w-10 h-10 rounded-card transition-all duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${linkClass(item.path)}`}
-                    title={item.fullLabel}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* User menu & logout */}
-          <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
-            {/* Contact request button — info accent, soft treatment so it doesn't compete with logout */}
-            <button
-              onClick={() => setIsContactModalOpen(true)}
-              className="flex items-center gap-1.5 bg-accent-info-tint text-accent-info-strong border border-accent-info-soft hover:bg-accent-info-soft px-2.5 lg:px-3 py-2 rounded-card font-medium text-sm transition-all duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-info"
-              title="פתח פנייה חדשה"
-              aria-label="פתח פנייה חדשה"
-            >
-              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">פתח פנייה</span>
-            </button>
-
-            {/* User profile button */}
-            <button
-              onClick={handleUserNameClick}
-              aria-current={isActivePage('/profile') ? "page" : undefined}
-              aria-label="ניהול פרופיל"
-              className={`flex items-center gap-1.5 lg:gap-2 rounded-card px-2 lg:px-3 py-2 transition-all duration-ui cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${isActivePage('/profile')
-                  ? 'bg-slate-100 hover:bg-slate-200'
-                  : 'bg-slate-50 hover:bg-slate-100'
+          <div className="hidden items-center gap-0.5 lg:flex">
+            {navItems.map(({ path, label }) => (
+              <Link
+                key={path}
+                to={path}
+                aria-current={isActivePage(path) ? "page" : undefined}
+                className={`whitespace-nowrap rounded-button px-3 py-2.5 text-[0.9375rem] transition-colors duration-ui xl:px-3.5 ${focusClass} ${
+                  isActivePage(path)
+                    ? "bg-brand-tint font-bold text-brand"
+                    : "font-medium text-slate-800 hover:bg-slate-200/60"
                 }`}
-            >
-              <div className={`rounded-full p-1.5 ${user?.user?.role === 'admin' ? 'bg-accent-lecturer' : 'bg-slate-600'}`}>
-                {user?.user?.role === 'admin' ? (
-                  <Shield className="w-3.5 h-3.5 text-white" />
-                ) : (
-                  <User className="w-3.5 h-3.5 text-white" />
-                )}
-              </div>
-              <div className="text-right hidden lg:block">
-                <span className={`font-medium text-sm block ${isActivePage('/profile') ? 'text-slate-900' : 'text-slate-700'
-                  }`}>
-                  {(user?.user?.fullName || user?.fullName || user?.name || 'משתמש').split(' ')[0]}
-                </span>
-                {user?.user?.role === 'admin' && (
-                  <span className="text-accent-lecturer text-xs font-medium">מנהל</span>
-                )}
-              </div>
-              <Settings className="w-3.5 h-3.5 text-slate-500 hidden lg:block shrink-0" />
-            </button>
-
-            {/* Logout button — danger tokens */}
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-1 bg-danger hover:bg-danger-strong text-white px-2 lg:px-3 py-2 rounded-card font-medium text-sm shadow-card hover:shadow-card-hover transform hover:-translate-y-0.5 transition-all duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
-              title="יציאה מהמערכת"
-              aria-label="יציאה מהמערכת"
-            >
-              <LogOut className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">יציאה</span>
-            </button>
+              >
+                {label}
+              </Link>
+            ))}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
             <button
-              onClick={toggleMobileMenu}
-              className="bg-slate-100 text-slate-600 p-2 rounded-card hover:bg-slate-200 transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              aria-expanded={isMobileMenuOpen}
-              aria-label="תפריט ניווט"
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-expanded={isMenuOpen}
+              aria-label="תפריט"
+              className={`flex h-11 w-11 items-center justify-center rounded-button bg-brand-tint text-lg font-bold text-brand transition-colors duration-ui hover:bg-brand-soft ${focusClass}`}
             >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
+              {isMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <Menu className="w-6 h-6" />
+                <>
+                  <Menu className="h-5 w-5 lg:hidden" aria-hidden="true" />
+                  <span className="hidden lg:inline" aria-hidden="true">{fullName.trim().charAt(0)}</span>
+                </>
               )}
             </button>
           </div>
-        </div>
 
-        {/* Mobile navigation sheet */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md animate-fadeIn motion-reduce:animate-none">
-            <div className="px-2 pt-2 pb-3 space-y-2" dir="rtl">
-
-              {/* User info (clickable → profile) */}
-              <button
-                onClick={() => {
-                  handleUserNameClick();
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 rounded-card px-4 py-3 mb-4 transition-all duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${isActivePage('/profile')
-                    ? 'bg-slate-100'
-                    : 'bg-slate-50 hover:bg-slate-100'
-                  }`}
-              >
-                <div className={`rounded-full p-2 shrink-0 ${user?.user?.role === 'admin' ? 'bg-accent-lecturer' : 'bg-slate-600'}`}>
-                  {user?.user?.role === 'admin' ? (
-                    <Shield className="w-5 h-5 text-white" />
-                  ) : (
-                    <User className="w-5 h-5 text-white" />
-                  )}
-                </div>
-                <div className="text-right flex-1 min-w-0">
-                  <span className={`font-medium block truncate ${isActivePage('/profile') ? 'text-slate-900' : 'text-slate-700'
-                    }`}>
-                    שלום, {user?.user?.fullName || user?.fullName || user?.name || 'משתמש'}
-                  </span>
-                  {user?.user?.role === 'admin' && (
-                    <span className="text-accent-lecturer text-sm font-medium">מנהל מערכת</span>
-                  )}
-                </div>
-                <Settings className="w-4 h-4 text-slate-600 shrink-0" />
-              </button>
-
-              {/* Navigation items */}
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    aria-current={isActivePage(item.path) ? "page" : undefined}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-card font-medium transition-all duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${linkClass(item.path)}`}
-                  >
-                    <Icon className="w-5 h-5 shrink-0" />
-                    <span>{item.fullLabel}</span>
-                  </Link>
-                );
-              })}
-
-              {/* Contact and logout — separate rows */}
-              <div className="w-full space-y-2 mt-4">
+          {isMenuOpen && (
+            <div className="absolute inset-x-4 top-full max-h-[calc(100dvh-5rem)] animate-fadeIn overflow-y-auto rounded-card-lg border border-slate-200 bg-surface-raised p-2 shadow-elevated motion-reduce:animate-none sm:left-6 sm:right-auto sm:w-72 lg:left-8">
+              <div className="px-3 pb-2 pt-1.5">
+                <p className="truncate font-bold text-slate-900">{fullName}</p>
+                {isAdmin && <p className="text-sm text-muted">מנהל מערכת</p>}
+              </div>
+              <div className="border-t border-slate-200 py-2 lg:hidden">{navItems.map(renderMenuLink)}</div>
+              <div className="border-t border-slate-200 py-2">
+                {userItems.map(renderMenuLink)}
                 <button
-                  onClick={() => setIsContactModalOpen(true)}
-                  className="flex items-center gap-3 bg-accent-info hover:bg-accent-info-strong text-white px-4 py-3 rounded-card font-medium shadow-card w-full justify-center transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-info"
-                >
-                  <HelpCircle className="w-5 h-5 shrink-0" />
-                  <span>פתח פנייה</span>
-                </button>
-                <button
+                  type="button"
                   onClick={() => {
-                    handleLogout();
-                    setIsMobileMenuOpen(false);
+                    setIsMenuOpen(false);
+                    setIsContactModalOpen(true);
                   }}
-                  className="flex items-center gap-3 bg-danger hover:bg-danger-strong text-white px-4 py-3 rounded-card font-medium shadow-card w-full justify-center transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                  className={`${menuRowClass} text-slate-800 hover:bg-slate-100`}
                 >
-                  <LogOut className="w-5 h-5 shrink-0" />
-                  <span>יציאה</span>
+                  <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  פתיחת פנייה חדשה
+                </button>
+              </div>
+              <div className="border-t border-slate-200 pt-2">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={`${menuRowClass} text-danger hover:bg-danger-soft`}
+                >
+                  <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  יציאה
                 </button>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </nav>
 
-      {/* Contact Modal */}
       <ContactModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
         user={user}
       />
-    </nav>
+    </>
   );
 };
 

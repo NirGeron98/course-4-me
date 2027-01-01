@@ -142,12 +142,12 @@ const ResetPassword = ({ user, onLogout, updateUser }) => {
         : 'הגדר סיסמה חדשה וחזקה'}
     >
           {isUsingTempPassword && (
-            <div className="mb-6 p-4 bg-accent-info-tint border border-accent-info-soft rounded-card">
+            <div className="mb-6 p-4 bg-brand-tint border border-brand-soft rounded-card">
               <div className="flex items-center">
-                <Shield className="w-5 h-5 text-accent-info ml-2" aria-hidden="true" />
+                <Shield className="w-5 h-5 text-brand ml-2" aria-hidden="true" />
                 <div>
-                  <h3 className="text-accent-info-strong font-semibold mb-1">הגדרת סיסמה חדשה</h3>
-                  <p className="text-accent-info-strong text-sm">
+                  <h3 className="text-brand-strong font-semibold mb-1">הגדרת סיסמה חדשה</h3>
+                  <p className="text-brand-strong text-sm">
                     התחברת עם סיסמה זמנית. כדי להמשיך להשתמש במערכת, הגדר סיסמה חדשה וחזקה.
                   </p>
                 </div>

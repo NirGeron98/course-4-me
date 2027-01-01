@@ -17,19 +17,19 @@ const BUTTON_BASE =
   "disabled:opacity-50 disabled:cursor-not-allowed";
 
 const VARIANT_CLASS = {
-  view: "text-slate-600 hover:text-brand hover:bg-brand/10 focus-visible:ring-brand",
-  edit: "text-slate-600 hover:text-brand hover:bg-brand/10 focus-visible:ring-brand",
+  view: "text-slate-600 hover:text-brand hover:bg-brand-tint focus-visible:ring-brand",
+  edit: "text-slate-600 hover:text-brand hover:bg-brand-tint focus-visible:ring-brand",
   delete:
-    "text-slate-600 hover:text-danger hover:bg-danger/10 focus-visible:ring-danger",
+    "text-slate-600 hover:text-danger hover:bg-danger-soft focus-visible:ring-danger",
   approve:
-    "text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 focus-visible:ring-emerald-500",
+    "text-slate-600 hover:text-brand hover:bg-brand-tint focus-visible:ring-brand",
   reject:
-    "text-slate-600 hover:text-danger hover:bg-danger/10 focus-visible:ring-danger",
+    "text-slate-600 hover:text-danger hover:bg-danger-soft focus-visible:ring-danger",
 };
 
 const SIZE_CLASS = {
-  sm: "w-8 h-8",
-  md: "w-9 h-9",
+  sm: "w-9 h-9",
+  md: "w-10 h-10",
 };
 
 const ICON_SIZE = {

@@ -5,7 +5,7 @@ import Modal, { ModalFooter } from "../../common/Modal";
 import Button from "../../common/Button";
 import Input from "../../common/Input";
 import Alert from "../../common/Alert";
-import selectStyles from "../../common/admin/selectStyles";
+import selectStyles from "../../common/selectStyles";
 
 // LecturerFormModal — add / edit form wrapped in the Modal primitive.
 // Uses react-select for the departments multi-select to stay consistent with
@@ -142,7 +142,7 @@ const LecturerFormModal = ({
         </div>
       </form>
 
-      <ModalFooter className="-mx-6 -mb-5 mt-6">
+      <ModalFooter className="-mx-4 -mb-4 mt-6 sm:-mx-6 sm:-mb-5">
         <Button
           type="button"
           variant="secondary"

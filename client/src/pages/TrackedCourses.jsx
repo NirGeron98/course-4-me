@@ -3,7 +3,6 @@ import { apiFetch } from "../hooks/useApi";
 import { Plus, BookOpen } from "lucide-react";
 import AddCoursePopup from "../components/tracked-courses/AddCoursePopup";
 import TrackedCourseCard from "../components/tracked-courses/TrackedCourseCard";
-import CourseDetailsModal from "../components/tracked-courses/CourseDetailsModal";
 import {
   useCourseDataContext,
   COURSE_MUTATED_EVENT,
@@ -51,8 +50,6 @@ const TrackedCourses = () => {
   const [trackedCourses, setTrackedCourses] = useState([]);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { fetchCourseStats } = useCourseDataContext();
 
   // Set page title
@@ -214,18 +211,6 @@ const TrackedCourses = () => {
     }
   };
 
-  // Open course details modal
-  const handleViewCourseDetails = (course) => {
-    setSelectedCourse(course);
-    setIsModalOpen(true);
-  };
-
-  // Close course details modal and reset selected course
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedCourse(null);
-  };
-
   const hero = (
     <PageHero
       icon={BookOpen}
@@ -242,12 +227,11 @@ const TrackedCourses = () => {
   );
 
   return (
-    <PageLayout accent="slate" width="max-w-[1800px]" header={hero}>
+    <PageLayout header={hero}>
         {/* Loading: skeleton grid to avoid layout shift */}
         {isLoading ? (
-          <div className="mt-4" role="status">
+          <div role="status">
             <p className="sr-only">טוען קורסים...</p>
-            <div className="h-7 w-48 rounded bg-slate-200 animate-pulse mb-6" aria-hidden="true" />
             <SkeletonCardGrid count={6} />
           </div>
         ) : (
@@ -260,10 +244,10 @@ const TrackedCourses = () => {
                 description="התחילו לעקוב אחר הקורסים שמעניינים אתכם כדי לקבל עדכונים ותזכורות בזמן אמת"
                 actionLabel="הוסיפו את הקורס הראשון"
                 onAction={openPopup}
-                className="py-16 min-h-[50vh]"
+                className="py-16"
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 mt-2 sm:mt-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {trackedCourses
                   .filter(({ course }) => course) // Filter out null/undefined courses
                   .map(({ course }) => (
@@ -271,7 +255,6 @@ const TrackedCourses = () => {
                       key={course._id}
                       course={course}
                       onRemove={handleRemoveCourse}
-                      onViewDetails={handleViewCourseDetails}
                     />
                   ))
                 }
@@ -283,14 +266,6 @@ const TrackedCourses = () => {
       {/* Modal for adding new courses */}
       {isPopupOpen && (
         <AddCoursePopup onClose={closePopup} onCourseAdded={onCourseAdded} />
-      )}
-
-      {/* Modal for viewing course details */}
-      {isModalOpen && selectedCourse && (
-        <CourseDetailsModal
-          course={selectedCourse}
-          onClose={closeModal}
-        />
       )}
     </PageLayout>
   );

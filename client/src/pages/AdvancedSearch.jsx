@@ -1,6 +1,6 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import SearchTypeToggle from '../components/search/SearchTypeToggle';
 import SearchFilters from '../components/search/SearchFilters';
 import CompareBar from '../components/search/CompareBar';
@@ -23,9 +23,19 @@ const EMPTY_LIST = [];
 // in the browser, so results update while typing.
 const AdvancedSearch = () => {
   const navigate = useNavigate();
-  const [searchType, setSearchType] = useState('courses'); // 'courses' or 'lecturers'
-  const [courseFilters, setCourseFilters] = useState(EMPTY_COURSE_FILTERS);
-  const [lecturerFilters, setLecturerFilters] = useState(EMPTY_LECTURER_FILTERS);
+  // The home screen links here with ?q= or ?type=lecturers.
+  const [searchParams] = useSearchParams();
+  const [searchType, setSearchType] = useState(
+    searchParams.get('type') === 'lecturers' ? 'lecturers' : 'courses'
+  );
+  const [courseFilters, setCourseFilters] = useState(() => ({
+    ...EMPTY_COURSE_FILTERS,
+    searchTerm: searchParams.get('q') || '',
+  }));
+  const [lecturerFilters, setLecturerFilters] = useState(() => ({
+    ...EMPTY_LECTURER_FILTERS,
+    searchTerm: searchParams.get('q') || '',
+  }));
   const [sortBy, setSortBy] = useState('rating');
   const [comparedCourses, setComparedCourses] = useState(EMPTY_LIST);
   const [selectedCourse, setSelectedCourse] = useState(null);
@@ -97,21 +107,13 @@ const AdvancedSearch = () => {
 
   return (
     <PageLayout
-      accent="slate"
-      width="max-w-7xl"
       header={
         <PageHero
           icon={Search}
           title="חיפוש מתקדם"
           subtitle="חפש קורסים ומרצים עם פילטרים מתקדמים"
-          color="search"
         >
-          <div className="flex justify-center">
-            <SearchTypeToggle
-              searchType={searchType}
-              onSearchTypeChange={setSearchType}
-            />
-          </div>
+          <SearchTypeToggle searchType={searchType} onSearchTypeChange={setSearchType} />
         </PageHero>
       }
     >

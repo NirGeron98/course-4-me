@@ -87,7 +87,7 @@ const Modal = ({
       <AnimatePresence>
         {isOpen && (
           <m.div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
             onMouseDown={handleBackdropClick}
             dir="rtl"
             initial={shouldReduceMotion ? false : { opacity: 0 }}
@@ -107,12 +107,12 @@ const Modal = ({
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               {(title || showCloseButton) && (
-                <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200">
+                <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
                   <div className="min-w-0">
                     {title && (
                       <h2
                         id={titleId}
-                        className="text-lg font-bold text-slate-900 truncate"
+                        className="text-xl font-bold leading-snug text-slate-900"
                       >
                         {title}
                       </h2>
@@ -131,7 +131,7 @@ const Modal = ({
                       type="button"
                       onClick={onClose}
                       aria-label="סגור"
-                      className="shrink-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-button p-1.5 transition-colors duration-ui ease-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center -ml-2 -mt-1 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-button transition-colors duration-ui ease-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       <X className="w-5 h-5" />
                     </button>

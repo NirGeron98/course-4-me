@@ -5,7 +5,7 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import { Toaster } from "sonner";
+import ThemedToaster from "./components/common/ThemedToaster";
 import Navbar from "./components/common/Navbar";
 import LoadingSpinner from "./components/common/LoadingSpinner";
 import ScrollToTop from "./components/common/ScrollToTop";
@@ -228,13 +228,7 @@ function App() {
       <Router>
         <ScrollToTop />
         <div className="App">
-          <Toaster
-            dir="rtl"
-            position="top-center"
-            richColors
-            closeButton
-            toastOptions={{ style: { fontFamily: "inherit" } }}
-          />
+          <ThemedToaster />
           <Navbar user={user} onLogout={handleLogout} />
           <Suspense fallback={<PageLoader />}>
           <Routes>

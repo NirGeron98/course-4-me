@@ -7,11 +7,11 @@ const AuthDivider = ({ label = "או", className = "" }) => {
       role="separator"
       aria-label={label}
     >
-      <div className="h-px flex-1 bg-gradient-to-l from-slate-200 to-transparent" />
-      <span className="rounded-full bg-surface-raised px-3 text-sm font-medium leading-none text-slate-500">
+      <div className="h-px flex-1 bg-slate-200" />
+      <span className="text-sm font-medium leading-none text-muted">
         {label}
       </span>
-      <div className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent" />
+      <div className="h-px flex-1 bg-slate-200" />
     </div>
   );
 };

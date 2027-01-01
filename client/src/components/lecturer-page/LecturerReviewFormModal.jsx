@@ -63,7 +63,7 @@ const LecturerReviewFormModal = ({
         <Button
           type="submit"
           form="lecturer-review-form"
-          variant="primary"
+          variant="lecturer"
           loading={form.submitting}
           disabled={submitDisabled}
         >

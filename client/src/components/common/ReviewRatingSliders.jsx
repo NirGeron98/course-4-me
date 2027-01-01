@@ -3,6 +3,15 @@ import React from "react";
 // ReviewRatingSliders — compact 1–5 rating control shared by course and lecturer
 // review forms. The exported name is retained so existing form integrations stay
 // unchanged, while the interaction is clearer than five full-width sliders.
+const TONES = {
+  course: { selected: "bg-brand", icon: "text-brand", ring: "focus-visible:ring-brand" },
+  lecturer: {
+    selected: "bg-accent-lecturer",
+    icon: "text-accent-lecturer",
+    ring: "focus-visible:ring-accent-lecturer",
+  },
+};
+
 const ReviewRatingSliders = ({
   criteria = [],
   values = {},
@@ -10,10 +19,11 @@ const ReviewRatingSliders = ({
   min = 1,
   max = 5,
   disabled = false,
-  accentClass = "bg-brand",
+  tone = "course",
 }) => {
   if (!criteria.length) return null;
 
+  const { selected, icon, ring } = TONES[tone] || TONES.course;
   const scores = Array.from({ length: max - min + 1 }, (_, index) => min + index);
 
   return (
@@ -23,27 +33,24 @@ const ReviewRatingSliders = ({
       </legend>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-        {criteria.map(({ key, label, icon: Icon, colorClass, iconClass = "text-slate-500" }) => {
+        {criteria.map(({ key, label, icon: Icon }) => {
           const value = Number(values?.[key] ?? min);
           const clamped = Math.min(Math.max(value, min), max);
-          const activeColor = colorClass || accentClass;
 
           return (
             <div
               key={key}
-              className="rounded-card border border-slate-200 bg-surface-raised px-3 py-2.5 shadow-card"
+              className="rounded-card border border-slate-200 bg-surface-raised p-3"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   {Icon && (
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-card bg-slate-50 ${iconClass}`}>
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
+                    <Icon className={`h-4 w-4 shrink-0 ${icon}`} aria-hidden="true" />
                   )}
                   <span className="truncate text-sm font-medium text-slate-800">{label}</span>
                 </div>
                 <span className="shrink-0 text-xs font-bold tabular-nums text-slate-600" aria-live="polite">
-                  {clamped}<span className="font-medium text-slate-400">/{max}</span>
+                  {clamped}<span className="font-medium text-muted">/{max}</span>
                 </span>
               </div>
 
@@ -58,10 +65,10 @@ const ReviewRatingSliders = ({
                       aria-label={`${label}: ${score} מתוך ${max}`}
                       aria-pressed={isSelected}
                       disabled={disabled}
-                      className={`h-7 rounded-button text-xs font-bold transition-all duration-ui ease-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${
+                      className={`h-10 rounded-button text-sm font-bold transition-all duration-ui ease-ui focus:outline-none focus-visible:ring-2 ${ring} disabled:cursor-not-allowed disabled:opacity-60 ${
                         isSelected
-                          ? `${activeColor} text-white shadow-card`
-                          : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                          ? `${selected} text-white`
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                       }`}
                     >
                       {score}

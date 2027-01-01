@@ -16,20 +16,17 @@ export const STATUS_MAP = {
   pending: {
     text: "ממתין לטיפול",
     icon: Clock,
-    color: "text-amber-700 bg-amber-100 border-amber-200",
-    dotColor: "bg-amber-500",
+    color: "bg-score-mid text-score-mid-ink",
   },
   in_progress: {
     text: "בטיפול",
     icon: RefreshCw,
-    color: "text-blue-700 bg-blue-100 border-blue-200",
-    dotColor: "bg-blue-500",
+    color: "bg-slate-200 text-slate-800",
   },
   answered: {
     text: "נענתה",
     icon: CheckCircle2,
-    color: "text-emerald-700 bg-emerald-100 border-emerald-200",
-    dotColor: "bg-emerald-500",
+    color: "bg-score-high text-score-high-ink",
   },
 };
 

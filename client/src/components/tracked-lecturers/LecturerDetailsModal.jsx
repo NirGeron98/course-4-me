@@ -1,5 +1,5 @@
 import React from "react";
-import { User, Building, Mail, Hash, Calendar } from "lucide-react";
+import { Building, Mail, Hash, Calendar } from "lucide-react";
 import Modal from "../common/Modal";
 
 const LecturerDetailsModal = ({ lecturer, onClose }) => {
@@ -7,30 +7,23 @@ const LecturerDetailsModal = ({ lecturer, onClose }) => {
 
   return (
     <Modal isOpen onClose={onClose} title={lecturer.name} size="md">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="bg-purple-200 p-3 rounded-full">
-          <User className="w-6 h-6 text-purple-700" />
-        </div>
-        <span className="text-gray-600 text-sm">פרטי מרצה</span>
-      </div>
-
-      <div className="space-y-3 text-sm text-gray-700">
+      <div className="space-y-3 text-slate-800">
         <div className="flex items-center gap-2">
-          <Building className="w-4 h-4 text-purple-500" />
+          <Building className="w-4 h-4 shrink-0 text-accent-lecturer" />
           <span>מחלקה: {lecturer.department}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Mail className="w-4 h-4 text-purple-500" />
+          <Mail className="w-4 h-4 shrink-0 text-accent-lecturer" />
           <span>אימייל: {lecturer.email}</span>
         </div>
         {lecturer.academicInstitution && (
           <div className="flex items-center gap-2">
-            <Hash className="w-4 h-4 text-purple-500" />
+            <Hash className="w-4 h-4 shrink-0 text-accent-lecturer" />
             <span>מוסד אקדמי: {lecturer.academicInstitution}</span>
           </div>
         )}
         <div className="flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-purple-500" />
+          <Calendar className="w-4 h-4 shrink-0 text-accent-lecturer" />
           <span>
             נוצר בתאריך:{" "}
             {new Date(lecturer.createdAt).toLocaleDateString("he-IL")}

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { User } from "lucide-react";
 import { apiFetch } from "../hooks/useApi";
 import ProfileHeader from '../components/profile/ProfileHeader';
 import ProfileForm from '../components/profile/ProfileForm';
 import PasswordForm from '../components/profile/PasswordForm';
 import SecurityInfo from '../components/profile/SecurityInfo';
 import { SkeletonForm } from '../components/common/Skeleton';
+import PageHero from '../components/common/PageHero';
 import PageLayout from '../components/common/PageLayout';
 
 // Mock data for development when API is not available
@@ -260,20 +262,8 @@ const ProfileManagement = () => {
   };
 
   if (loading.profile) {
-    const headerPlaceholder = (
-      <div className="bg-white border-b border-slate-100 py-10 px-6" aria-hidden="true">
-        <div className="max-w-4xl mx-auto flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-slate-200 animate-pulse" />
-          <div className="space-y-2">
-            <div className="h-6 w-48 rounded bg-slate-200 animate-pulse" />
-            <div className="h-4 w-32 rounded bg-slate-200 animate-pulse" />
-          </div>
-        </div>
-      </div>
-    );
-
     return (
-      <PageLayout accent="emerald" width="max-w-4xl" header={headerPlaceholder}>
+      <PageLayout header={<PageHero icon={User} title="ניהול פרופיל" />}>
         <div role="status">
           <p className="sr-only">טוען פרטי פרופיל...</p>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
@@ -287,17 +277,15 @@ const ProfileManagement = () => {
 
   return (
     <PageLayout
-      accent="emerald"
-      width="max-w-4xl"
       header={<ProfileHeader userProfile={userProfile} />}
     >
         {useMockData && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-card p-4">
+          <div className="rounded-card bg-score-mid p-4">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-yellow-500 rounded-full animate-pulse" aria-hidden="true"></div>
-              <span className="text-yellow-800 font-medium">מצב פיתוח - עובד עם נתונים לדוגמה</span>
+              <div className="w-3 h-3 bg-amber-500 rounded-full animate-pulse" aria-hidden="true"></div>
+              <span className="font-medium text-score-mid-ink">מצב פיתוח - עובד עם נתונים לדוגמה</span>
             </div>
-            <p className="text-yellow-700 text-sm mt-1">
+            <p className="text-sm text-score-mid-ink mt-1">
               השרת לא זמין או שה-{'API'} לא קיים. המערכת עובדת עם נתונים מקומיים.
             </p>
           </div>

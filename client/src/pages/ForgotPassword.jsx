@@ -72,8 +72,8 @@ const ForgotPassword = () => {
             </form>
           ) : (
             <div className="text-center space-y-6">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
-                <CheckCircle className="w-8 h-8 text-emerald-500" />
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-tint rounded-card mb-4">
+                <CheckCircle className="w-8 h-8 text-brand" />
               </div>
               
               <div className="space-y-4">

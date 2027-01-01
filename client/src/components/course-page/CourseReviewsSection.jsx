@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageCircle, Plus, Shield } from 'lucide-react';
+import { MessageCircle, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../hooks/useApi';
 import ReviewFormModal from './CourseReviewFormModal';
@@ -11,11 +11,11 @@ import ReviewCard, { getDisplayName } from '../common/ReviewCard';
 import ReviewFilterBar from '../common/ReviewFilterBar';
 
 const RATING_FIELDS = [
-    { key: 'interest', label: 'עניין', textClass: 'text-red-600' },
-    { key: 'difficulty', label: 'קושי', textClass: 'text-yellow-600' },
-    { key: 'workload', label: 'השקעה', textClass: 'text-orange-600' },
-    { key: 'teachingQuality', label: 'איכות הוראה', textClass: 'text-purple-600' },
-    { key: 'recommendation', label: 'המלצה', textClass: 'text-emerald-600' },
+    { key: 'interest', label: 'עניין' },
+    { key: 'difficulty', label: 'קושי' },
+    { key: 'workload', label: 'השקעה' },
+    { key: 'teachingQuality', label: 'איכות הוראה' },
+    { key: 'recommendation', label: 'המלצה' },
 ];
 
 const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user, onReviewsChanged }) => {
@@ -144,14 +144,12 @@ const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user,
 
     return (
         <>
-            <div className="bg-white rounded-card-lg shadow-card p-4 sm:p-6" dir="rtl">
+            <section dir="rtl">
                 <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-                    <h2 className="text-lg sm:text-2xl font-bold text-slate-900 flex items-center gap-2 sm:gap-3">
-                        <MessageCircle className="w-6 h-6 text-brand" aria-hidden="true" />
+                    <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-slate-900 sm:text-2xl">
                         ביקורות סטודנטים ({reviews.length})
                         {isAdmin && (
                             <span className="text-xs bg-danger-soft text-danger px-2 py-1 rounded-full flex items-center gap-1">
-                                <Shield className="w-3 h-3" aria-hidden="true" />
                                 אדמין
                             </span>
                         )}
@@ -206,10 +204,9 @@ const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user,
                                 accent="course"
                                 contextLabel={review.lecturer?.name || 'מרצה לא ידוע'}
                                 overallRating={parseFloat(review.recommendation || 0)}
-                                ratings={RATING_FIELDS.map(({ key, label, textClass }) => ({
+                                ratings={RATING_FIELDS.map(({ key, label }) => ({
                                     label,
                                     value: review[key] || 0,
-                                    textClass,
                                 }))}
                                 canEdit={canEditReview(review)}
                                 canDelete={canDeleteReview(review)}
@@ -234,7 +231,7 @@ const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user,
                         onReviewSubmitted={handleReviewSubmitted}
                     />
                 )}
-            </div>
+            </section>
 
             {showExistingReviewModal && userExistingReview && (
                 <ExistingReviewModal

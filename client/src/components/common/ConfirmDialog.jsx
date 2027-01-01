@@ -30,7 +30,7 @@ const ConfirmDialog = ({
     closeOnBackdrop={!loading}
   >
     {message && (
-      <p className="text-gray-700 text-base leading-relaxed">{message}</p>
+      <p className="text-slate-700 text-base leading-relaxed">{message}</p>
     )}
     {children}
     <ModalFooter className="-mx-4 sm:-mx-6 -mb-4 sm:-mb-5 mt-5">

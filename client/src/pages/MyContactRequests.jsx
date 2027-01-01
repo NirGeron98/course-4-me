@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { MessageSquare, Clock, CheckCircle2, RefreshCw } from "lucide-react";
+import { MessageSquare, RefreshCw } from "lucide-react";
 import Alert from "../components/common/Alert";
+import Button from "../components/common/Button";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import ContactRequestsList from "../components/contact-requests/ContactRequestsList";
 import ContactRequestDetailsModal from "../components/contact-requests/ContactRequestDetailsModal";
@@ -93,6 +94,9 @@ const MyContactRequests = ({ user }) => {
     }
   };
 
+  const countByStatus = (status) => requests.filter((request) => request.status === status).length;
+  const statusSummary = `${countByStatus("answered")} נענו · ${countByStatus("in_progress")} בטיפול · ${countByStatus("pending")} ממתינות`;
+
   const hero = (
     <PageHero
       icon={MessageSquare}
@@ -103,7 +107,7 @@ const MyContactRequests = ({ user }) => {
   );
 
   return (
-    <PageLayout accent="slate" header={hero}>
+    <PageLayout header={hero}>
         {(error || actionError) && (
           <Alert
             type="error"
@@ -122,72 +126,11 @@ const MyContactRequests = ({ user }) => {
           />
         )}
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
-          <div className="bg-white rounded-card border border-slate-200 px-3 sm:px-4 py-3 flex flex-col sm:flex-row items-center justify-center hover:shadow-card transition-shadow duration-ui">
-            <div className="flex items-center">
-              <span className="text-xl sm:text-2xl font-bold text-indigo-600 ml-2">
-                {requests.length}
-              </span>
-              <div className="flex items-center">
-                <div className="bg-indigo-100 p-1.5 rounded-card ml-2">
-                  <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-600" />
-                </div>
-                <span className="text-xs sm:text-sm text-slate-600">הפניות שלי</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-card border border-slate-200 px-3 sm:px-4 py-3 flex flex-col sm:flex-row items-center justify-center hover:shadow-card transition-shadow duration-ui">
-            <div className="flex items-center">
-              <span className="text-xl sm:text-2xl font-bold text-emerald-600 ml-2">
-                {requests.filter((r) => r.status === "answered").length}
-              </span>
-              <div className="flex items-center">
-                <div className="bg-emerald-100 p-1.5 rounded-card ml-2">
-                  <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-600" />
-                </div>
-                <span className="text-xs sm:text-sm text-slate-600">נענו</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-card border border-slate-200 px-3 sm:px-4 py-3 flex flex-col sm:flex-row items-center justify-center hover:shadow-card transition-shadow duration-ui">
-            <div className="flex items-center">
-              <span className="text-xl sm:text-2xl font-bold text-amber-500 ml-2">
-                {requests.filter((r) => r.status === "pending").length}
-              </span>
-              <div className="flex items-center">
-                <div className="bg-amber-100 p-1.5 rounded-card ml-2">
-                  <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-amber-500" />
-                </div>
-                <span className="text-xs sm:text-sm text-slate-600">ממתינות</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-card border border-slate-200 px-3 sm:px-4 py-3 flex flex-col sm:flex-row items-center justify-center hover:shadow-card transition-shadow duration-ui">
-            <div className="flex items-center">
-              <span className="text-xl sm:text-2xl font-bold text-blue-500 ml-2">
-                {requests.filter((r) => r.status === "in_progress").length}
-              </span>
-              <div className="flex items-center">
-                <div className="bg-blue-100 p-1.5 rounded-card ml-2">
-                  <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                </div>
-                <span className="text-xs sm:text-sm text-slate-600">בטיפול</span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="col-span-2 lg:col-span-1 bg-white rounded-card border border-slate-200 flex items-center justify-center px-3 sm:px-4 py-3 text-indigo-600 hover:bg-indigo-50 transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3 h-3 sm:w-4 sm:h-4 ml-1 ${refreshing ? "animate-spin" : ""}`} />
-            <span className="text-xs sm:text-sm">{refreshing ? "מרענן..." : "רענן"}</span>
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-slate-700">{statusSummary}</p>
+          <Button variant="secondary" leftIcon={RefreshCw} loading={refreshing} onClick={handleRefresh}>
+            {refreshing ? "מרענן..." : "רענן"}
+          </Button>
         </div>
 
         <ContactRequestsList

@@ -60,7 +60,7 @@ const ListTable = ({
     return (
       <div
         dir="rtl"
-        className={`bg-surface-raised border border-slate-200 rounded-card shadow-card overflow-hidden ${className}`.trim()}
+        className={`bg-surface-raised border border-slate-200 rounded-card overflow-hidden ${className}`.trim()}
       >
         <div className="px-4 py-10">
           <EmptyState title={emptyTitle} description={emptyDescription} icon={emptyIcon} />
@@ -73,11 +73,11 @@ const ListTable = ({
     <LazyMotion features={domAnimation}>
       <div
         dir="rtl"
-        className={`bg-surface-raised border border-slate-200 rounded-card shadow-card overflow-hidden ${className}`.trim()}
+        className={`bg-surface-raised border border-slate-200 rounded-card overflow-hidden ${className}`.trim()}
       >
         {/* Mobile card-collapse (below md:) */}
         <m.div
-          className="md:hidden divide-y divide-slate-100"
+          className="md:hidden divide-y divide-slate-200"
           variants={listVariants}
           initial={rowInitial}
           animate="visible"
@@ -112,7 +112,7 @@ const ListTable = ({
                     })}
                     {hasActions && (
                       <div
-                        className="flex justify-end pt-2 mt-1 border-t border-slate-100"
+                        className="flex justify-end pt-2 mt-1 border-t border-slate-200"
                         onClick={(event) => event.stopPropagation()}
                       >
                         {renderRowActions(row, index)}
@@ -156,7 +156,7 @@ const ListTable = ({
                 ? Array.from({ length: skeletonRows }).map((_, rowIdx) => (
                     <tr
                       key={`skeleton-${rowIdx}`}
-                      className="border-b border-slate-100 last:border-b-0"
+                      className="border-b border-slate-200 last:border-b-0"
                     >
                       {Array.from({ length: totalCols }).map((__, colIdx) => (
                         <td key={colIdx} className="px-4 py-3">
@@ -172,7 +172,7 @@ const ListTable = ({
                         key={key}
                         variants={itemVariants}
                         onClick={interactive ? () => onRowClick(row, index) : undefined}
-                        className={`border-b border-slate-100 last:border-b-0 transition-colors duration-ui ease-ui ${
+                        className={`border-b border-slate-200 last:border-b-0 transition-colors duration-ui ease-ui ${
                           interactive ? "cursor-pointer hover:bg-slate-50" : ""
                         }`}
                       >
