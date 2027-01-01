@@ -37,6 +37,8 @@ const ForgotPassword = () => {
         method: 'POST',
         body: { email },
         auth: false,
+        // Includes the time it takes to hand the mail over to Gmail.
+        timeout: 30000,
       });
 
       setMessage(data.message);
