@@ -16,8 +16,8 @@ import {
 } from '../utils/courseComparison';
 
 const EMPTY_LIST = [];
-const LABEL_CELL = 'bg-slate-50 px-2 py-3 text-right text-xs font-semibold text-slate-700 sm:px-4 sm:text-sm';
-const VALUE_CELL = 'px-1.5 py-3 text-center text-xs text-slate-800 sm:px-4 sm:text-sm';
+const LABEL_CELL = 'px-2 py-3.5 text-right text-xs font-medium text-muted sm:px-4 sm:text-sm';
+const VALUE_CELL = 'px-1.5 py-3.5 text-center text-xs text-slate-900 sm:px-4 sm:text-sm';
 
 const CompareCourses = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,7 +80,7 @@ const CompareCourses = () => {
   const error = coursesApi.error || averagesApi.error;
 
   const renderTable = () => (
-    <div className="overflow-hidden rounded-card-lg border border-slate-200 bg-white shadow-card">
+    <div className="overflow-hidden rounded-card-lg border border-slate-200 bg-surface-raised">
       <table className="w-full table-fixed border-collapse">
         <caption className="sr-only">השוואה בין הקורסים שנבחרו</caption>
         <thead>
@@ -94,13 +94,13 @@ const CompareCourses = () => {
                   type="button"
                   onClick={() => removeCourse(course)}
                   aria-label={`הסר את ${course.title} מההשוואה`}
-                  className="mb-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors duration-ui hover:bg-danger-soft hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                  className="mb-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors duration-ui hover:bg-danger-soft hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <Link
                   to={`/course/${course.courseNumber}`}
-                  className="block break-words rounded-button text-sm font-bold text-brand-strong hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-base"
+                  className="block break-words rounded-button text-sm font-bold text-slate-900 hover:text-brand hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-lg"
                 >
                   {course.title}
                 </Link>
@@ -109,7 +109,7 @@ const CompareCourses = () => {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-200">
           {COMPARISON_CRITERIA.map(({ key, label, better }) => {
             const values = selected.map((c) => averages[c._id]?.[key] ?? null);
             const best = findBest(values, better);
@@ -122,8 +122,8 @@ const CompareCourses = () => {
                       <span className="text-muted">{averagesApi.loading ? '...' : 'אין נתונים'}</span>
                     ) : (
                       <span
-                        className={`inline-block rounded-full px-2.5 py-1 font-bold tabular-nums ${
-                          best[i] ? 'bg-brand-soft text-brand-strong' : ''
+                        className={`inline-block rounded-button px-2.5 py-1 text-base font-bold tabular-nums sm:text-lg ${
+                          best[i] ? 'bg-score-high text-score-high-ink' : ''
                         }`}
                       >
                         {values[i].toFixed(1)}
@@ -159,7 +159,7 @@ const CompareCourses = () => {
           </tr>
         </tbody>
       </table>
-      <p className="border-t border-slate-100 px-4 py-3 text-xs text-muted">
+      <p className="border-t border-slate-200 px-4 py-3 text-xs text-muted">
         הציונים הם ממוצע ביקורות הסטודנטים, מ-1 עד 5. בירוק: הציון הגבוה ביותר, ובקושי ובהשקעה הנמוך ביותר.
       </p>
     </div>
@@ -192,7 +192,6 @@ const CompareCourses = () => {
 
   return (
     <PageLayout
-      accent="emerald"
       header={
         <PageHero
           icon={Scale}

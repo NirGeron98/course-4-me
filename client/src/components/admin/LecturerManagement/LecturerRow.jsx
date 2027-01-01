@@ -28,14 +28,14 @@ const DepartmentChips = ({ lecturer }) => {
       {visible.map((name, index) => (
         <span
           key={`${name}-${index}`}
-          className="inline-block px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100"
+          className="inline-block rounded-button bg-brand-tint px-2 py-0.5 text-xs font-medium text-brand"
         >
           {name}
         </span>
       ))}
       {overflow > 0 && (
         <span
-          className="inline-block px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 rounded-full cursor-help"
+          className="inline-block px-2 py-0.5 text-xs font-medium rounded-button bg-slate-100 text-slate-700 cursor-help"
           title={names.slice(2).join(", ")}
         >
           +{overflow} נוספות

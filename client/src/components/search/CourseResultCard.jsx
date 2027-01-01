@@ -1,176 +1,62 @@
 import React from 'react';
-import { BookOpen, Building, Hash, Star, Eye, Users, Scale, Check } from 'lucide-react';
+import { Check, Scale } from 'lucide-react';
 import Button from '../common/Button';
+import RatingBadge from '../common/RatingBadge';
+
+const MAX_LECTURERS = 3;
 
 const CourseResultCard = ({ course, onSelect, isCompared, compareDisabled, onToggleCompare }) => {
-  // Safety check for course object
-  if (!course) {
-    return null;
-  }
+  if (!course) return null;
 
-  // Render stars function for rating display
-  const renderStars = (rating) => {
-    const stars = [];
-    const numRating = parseFloat(rating) || 0;
-    const fullStars = Math.floor(numRating);
-    const hasHalfStar = numRating % 1 >= 0.5;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />);
-    }
-
-    if (hasHalfStar) {
-      stars.push(<Star key="half" className="w-4 h-4 fill-yellow-200 text-yellow-400" />);
-    }
-
-    const emptyStars = 5 - Math.ceil(numRating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<Star key={`empty-${i}`} className="w-4 h-4 text-gray-300" />);
-    }
-
-    return stars;
-  };
-
-  // Format department display - handle both string and array formats
-  const formatDepartments = (department) => {
-    if (!department) return '';
-    
-    if (Array.isArray(department)) {
-      return department.join(', ');
-    }
-    
-    return department;
-  };
+  const department = [].concat(course.department || []).join(', ');
+  const facts = [department, course.courseNumber].filter(Boolean).join(' · ');
+  const lecturers = (course.lecturers || [])
+    .map((lecturer) => (typeof lecturer === 'object' ? lecturer?.name : lecturer))
+    .filter(Boolean);
+  const hiddenLecturers = lecturers.length - MAX_LECTURERS;
 
   return (
-    <div className="border border-gray-200 rounded-card p-4 sm:p-5 hover:shadow-card transition-all duration-ui hover:border-blue-300 bg-gradient-to-br from-white to-blue-50/30">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-start gap-4 flex-1">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-full p-3 shadow-card">
-            <BookOpen className="w-6 h-6 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h4 className="text-lg font-semibold text-gray-800 mb-2">
-              {course?.title || 'שם קורס לא זמין'}
-            </h4>
-            
-            {/* Course Info Pills */}
-            <div className="flex flex-wrap gap-3 text-sm text-gray-600 mb-3">
-              {course?.courseNumber && (
-                <div className="flex items-center gap-1 bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                  <Hash className="w-3 h-3" />
-                  <span className="font-medium">{course.courseNumber}</span>
-                </div>
-              )}
-              {course?.credits && (
-                <div className="flex items-center gap-1 bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                  <span className="font-medium">{course.credits} נק"ז</span>
-                </div>
-              )}
-              {course?.academicInstitution && (
-                <div className="flex items-center gap-1 bg-purple-100 text-purple-700 px-2 py-1 rounded-full">
-                  <Building className="w-3 h-3" />
-                  <span className="font-medium">{course.academicInstitution}</span>
-                </div>
-              )}
-            </div>
+    <article className="flex h-full flex-col rounded-card-lg border border-slate-200 bg-surface-raised p-5 transition-all duration-ui ease-ui hover:border-slate-300 hover:shadow-card-hover">
+      <div className="mb-2 flex justify-between gap-3 text-sm text-muted">
+        <span className="truncate">{facts}</span>
+        {course.credits && <span className="shrink-0">{course.credits} נק"ז</span>}
+      </div>
+      <h3 className="text-xl font-bold leading-snug text-slate-900">{course.title || 'שם קורס לא זמין'}</h3>
+      {lecturers.length > 0 && (
+        <p className="mt-1 text-sm text-muted">
+          {lecturers.slice(0, MAX_LECTURERS).join(', ')}
+          {hiddenLecturers > 0 && ` ועוד ${hiddenLecturers}`}
+        </p>
+      )}
+      {course.description && (
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-700">{course.description}</p>
+      )}
+      {course.prerequisites && (
+        <p className="mt-2 line-clamp-1 text-sm text-slate-700">
+          <span className="font-medium">דרישות קדם:</span> {course.prerequisites}
+        </p>
+      )}
 
-            {/* Department */}
-            {course?.department && (
-              <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-                <Building className="w-4 h-4 text-gray-400" />
-                <span>{formatDepartments(course.department)}</span>
-              </div>
-            )}
-
-            {/* Lecturers */}
-            {course?.lecturers && course.lecturers.length > 0 && (
-              <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-                <Users className="w-4 h-4 text-gray-400" />
-                <div className="flex flex-wrap gap-1">
-                  {course.lecturers.slice(0, 5).map((lecturer, index) => (
-                    <span key={index} className="text-blue-600 hover:text-blue-700 transition-colors">
-                      {typeof lecturer === 'object' && lecturer.name ? lecturer.name : lecturer}
-                      {index < Math.min(4, course.lecturers.length - 1) ? ',' : ''}
-                    </span>
-                  ))}
-                  {course.lecturers.length > 5 && (
-                    <span className="text-gray-500 font-medium">
-                      +{course.lecturers.length - 5} מרצים נוספים
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Rating */}
-            {course?.averageRating && (
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex gap-1">
-                  {renderStars(course.averageRating)}
-                </div>
-                <span className="text-sm font-medium text-yellow-600">
-                  {course.averageRating.toFixed(1)}
-                </span>
-                {course.ratingsCount > 0 && (
-                  <span className="text-xs text-gray-500">
-                    ({course.ratingsCount} ביקורות)
-                  </span>
-                )}
-              </div>
-            )}
-
-            {/* Description */}
-            {course?.description && (
-              <p className="text-gray-600 text-sm line-clamp-2 leading-relaxed">
-                {course.description.length > 120
-                  ? `${course.description.substring(0, 120)}...`
-                  : course.description}
-              </p>
-            )}
-
-            {/* Prerequisites */}
-            {course?.prerequisites && (
-              <div className="mt-3">
-                <div className="text-xs text-gray-500 mb-1">דרישות קדם:</div>
-                <div className="flex flex-wrap gap-1">
-                  {course.prerequisites.split(',').slice(0, 3).map((prereq, index) => (
-                    <span
-                      key={index}
-                      className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700"
-                    >
-                      {prereq.trim()}
-                    </span>
-                  ))}
-                  {course.prerequisites.split(',').length > 3 && (
-                    <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-200 text-gray-600">
-                      +{course.prerequisites.split(',').length - 3} נוספים
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+      <div className="mt-auto pt-4">
+        <div className="mb-4">
+          <RatingBadge rating={course.averageRating} count={course.ratingsCount} size="lg" />
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={onSelect} variant="soft" className="flex-1">
+            לעמוד הקורס
+          </Button>
+          <Button
+            variant={isCompared ? 'primary' : 'secondary'}
+            leftIcon={isCompared ? Check : Scale}
+            aria-pressed={isCompared}
+            disabled={compareDisabled}
+            onClick={onToggleCompare}
+          >
+            {isCompared ? 'בהשוואה' : 'השווה'}
+          </Button>
         </div>
       </div>
-
-      {/* Action Button */}
-      <div className="flex justify-between gap-2 pt-3 border-t border-gray-100">
-        <Button
-          variant={isCompared ? 'soft' : 'ghost'}
-          size="sm"
-          leftIcon={isCompared ? Check : Scale}
-          aria-pressed={isCompared}
-          disabled={compareDisabled}
-          onClick={onToggleCompare}
-        >
-          {isCompared ? 'בהשוואה' : 'השווה'}
-        </Button>
-        <Button onClick={onSelect} leftIcon={Eye} size="sm">
-          פרטים מלאים
-        </Button>
-      </div>
-    </div>
+    </article>
   );
 };
 

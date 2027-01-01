@@ -4,7 +4,17 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/Course4Me-Icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f7f8f6" />
+    <script>
+      // Runs before the first paint so a dark-mode visitor never sees a white
+      // flash. Keep the key and colors in step with src/utils/theme.js.
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').content = "#101412";
+        }
+      } catch (e) {}
+    </script>
 
     <title>Course4Me – דירוג קורסים ומרצים באפקה</title>
     <meta name="description" content="מערכת חכמה לדירוג מרצים וקורסים במכללת אפקה – בחר את הקורסים שהכי מתאימים לך לפי עניין, קושי ועומס. קבל חוות דעת מסטודנטים אחרים והתחבר עם מייל פרטי או אנונימי." />

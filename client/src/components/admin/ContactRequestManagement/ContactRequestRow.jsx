@@ -17,10 +17,10 @@ export const formatRequestDate = (value) => {
 };
 
 export const STAT_CARDS = [
-  { key: "total", label: "סה״כ פניות", tone: "bg-slate-100 text-slate-700" },
-  { key: "pending", label: "ממתינות לטיפול", tone: "bg-orange-50 text-orange-700" },
-  { key: "in_progress", label: "בטיפול", tone: "bg-blue-50 text-blue-700" },
-  { key: "answered", label: "נענו", tone: "bg-emerald-50 text-emerald-700" },
+  { key: "total", label: "סה״כ פניות", tone: "!bg-surface-sunken text-slate-800" },
+  { key: "pending", label: "ממתינות לטיפול", tone: "!bg-score-mid text-score-mid-ink" },
+  { key: "in_progress", label: "בטיפול", tone: "!bg-slate-200 text-slate-800" },
+  { key: "answered", label: "נענו", tone: "!bg-score-high text-score-high-ink" },
 ];
 
 export const contactRequestColumns = [

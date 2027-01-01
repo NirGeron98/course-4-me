@@ -55,7 +55,7 @@ const CourseReviewEditor = ({ review, user, onClose, onReviewUpdated }) => {
         onSubmit={form.handleSubmit}
       />
 
-      <ModalFooter className="-mx-6 -mb-5 mt-6">
+      <ModalFooter className="-mx-4 -mb-4 mt-6 sm:-mx-6 sm:-mb-5">
         <Button
           type="button"
           variant="secondary"
@@ -120,7 +120,7 @@ const LecturerReviewEditor = ({ review, user, onClose, onReviewUpdated }) => {
         onSubmit={form.handleSubmit}
       />
 
-      <ModalFooter className="-mx-6 -mb-5 mt-6">
+      <ModalFooter className="-mx-4 -mb-4 mt-6 sm:-mx-6 sm:-mb-5">
         <Button
           type="button"
           variant="secondary"
@@ -132,7 +132,7 @@ const LecturerReviewEditor = ({ review, user, onClose, onReviewUpdated }) => {
         <Button
           type="submit"
           form="lecturer-review-form"
-          variant="primary"
+          variant="lecturer"
           loading={form.submitting}
           disabled={submitDisabled}
           leftIcon={Save}

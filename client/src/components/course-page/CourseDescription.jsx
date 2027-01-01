@@ -1,41 +1,24 @@
 import React from 'react';
-import { FileText, Target } from 'lucide-react';
 
-const CourseDescription = ({ course }) => {
-    return (
-        <>
-            {/* Description Card */}
-            <div className="bg-white rounded-card-lg shadow-card p-4 sm:p-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2 sm:gap-3">
-                    <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-500" />
-                    תיאור הקורס
-                </h2>
-
-                {course.description ? (
-                    <div className="prose prose-gray max-w-none text-right">
-                        <div className="text-gray-700 leading-relaxed whitespace-pre-line">
-                            {course.description}
-                        </div>
-                    </div>
-                ) : (
-                    <div className="text-gray-500 italic">
-                        אין תיאור זמין לקורס זה
-                    </div>
-                )}
-            </div>
-
-            {/* Prerequisites */}
-            {course.prerequisites && (
-                <div className="bg-white rounded-card-lg shadow-card p-4 sm:p-6">
-                    <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
-                        <Target className="w-5 h-5 text-amber-500" />
-                        דרישות קדם
-                    </h3>
-                    <div className="text-gray-700">{course.prerequisites}</div>
-                </div>
-            )}
-        </>
-    );
-};
+const CourseDescription = ({ course }) => (
+    <section aria-labelledby="course-about-heading">
+        <h2 id="course-about-heading" className="mb-3 text-xl font-bold text-slate-900 sm:text-2xl">
+            על הקורס
+        </h2>
+        {course.description ? (
+            <p className="max-w-[75ch] whitespace-pre-line leading-relaxed text-slate-700 sm:text-[1.0625rem]">
+                {course.description}
+            </p>
+        ) : (
+            <p className="text-muted">אין תיאור זמין לקורס זה</p>
+        )}
+        {course.prerequisites && (
+            <p className="mt-4 text-slate-700">
+                <span className="font-bold text-slate-900">דרישות קדם: </span>
+                {course.prerequisites}
+            </p>
+        )}
+    </section>
+);
 
 export default CourseDescription;

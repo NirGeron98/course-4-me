@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Building, X } from 'lucide-react';
+import { Building, ChevronDown, X } from 'lucide-react';
 
 const MultiSelectDepartments = ({ 
   departments = [], 
@@ -54,32 +54,29 @@ const MultiSelectDepartments = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 border border-gray-300 rounded-card focus:outline-none focus:border-blue-500 text-right bg-white flex justify-between items-center hover:bg-gray-50 transition-all"
+        aria-expanded={isOpen}
+        className="flex min-h-[48px] w-full items-center justify-between rounded-button border border-slate-300 bg-surface-raised px-3 text-right text-base transition-colors duration-ui hover:border-slate-400 focus:outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/30 sm:min-h-[44px] sm:text-sm"
       >
         <div className="flex items-center gap-2 flex-1">
-          <Building className="w-4 h-4 text-gray-400" />
-          <span className="text-gray-700">
+          <Building className="w-4 h-4 text-slate-400" />
+          <span className={selectedDepartments.length === 0 ? 'text-slate-500' : 'text-slate-900'}>
             {selectedDepartments.length === 0
               ? placeholder
               : `נבחרו ${selectedDepartments.length} מחלקות`
             }
           </span>
         </div>
-        <svg
-          className={`w-5 h-5 transition-transform text-gray-400 ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown
+          className={`h-4 w-4 text-slate-400 transition-transform duration-ui ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
       </button>
 
       {/* Dropdown with checkboxes */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-card shadow-card z-50 max-h-64 overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-surface-raised border border-slate-200 rounded-card shadow-elevated z-50 max-h-64 overflow-y-auto">
           {processedDepartments.length === 0 ? (
-            <div className="p-4 text-center text-gray-500">
+            <div className="p-4 text-center text-slate-500">
               אין מחלקות זמינות
             </div>
           ) : (
@@ -87,13 +84,13 @@ const MultiSelectDepartments = ({
               {processedDepartments.map((deptName, index) => (
                 <label
                   key={`${deptName}-${index}`}
-                  className="flex items-center p-3 hover:bg-gray-50 rounded-card cursor-pointer"
+                  className="flex items-center rounded-button px-3 py-2.5 hover:bg-brand-tint cursor-pointer"
                 >
                   <input
                     type="checkbox"
                     checked={selectedDepartments.includes(deptName)}
                     onChange={() => handleDepartmentToggle(deptName)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus-visible:ring-2 focus-visible:ring-brand ml-3"
+                    className="ml-3 h-5 w-5 accent-brand"
                   />
                   <div className="flex-1 text-right">
                     <div className="font-medium text-sm">{deptName}</div>
@@ -111,13 +108,14 @@ const MultiSelectDepartments = ({
           {selectedDepartments.map((dept, index) => (
             <span
               key={`selected-${dept}-${index}`}
-              className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
+              className="inline-flex items-center rounded-button bg-brand-tint px-3 py-1 text-sm font-medium text-brand"
             >
               {dept}
               <button
                 type="button"
                 onClick={() => handleRemoveDepartment(dept)}
-                className="mr-2 hover:text-blue-600 transition-colors"
+                aria-label={`הסר את ${dept}`}
+                className="-ml-1 mr-1 flex h-7 w-7 items-center justify-center rounded-full hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <X className="w-4 h-4" />
               </button>

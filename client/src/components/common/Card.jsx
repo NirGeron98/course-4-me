@@ -8,8 +8,8 @@ import React from "react";
 //  - interactive: when true, applies hover elevation + cursor pointer.
 //  - className: extra utility classes appended after the token defaults.
 const VARIANT_CLASSES = {
-  default: "bg-surface-raised border border-slate-200 shadow-card",
-  raised: "bg-surface-raised border border-slate-100 shadow-elevated",
+  default: "bg-surface-raised border border-slate-200",
+  raised: "bg-surface-raised border border-slate-200 shadow-elevated",
   sunken: "bg-surface-sunken border border-slate-200",
   flat: "bg-surface-raised border border-slate-200",
 };
@@ -18,7 +18,7 @@ const PADDING_CLASSES = {
   none: "",
   sm: "p-3",
   md: "p-4 sm:p-5",
-  lg: "p-5 sm:p-8",
+  lg: "p-5 sm:p-7",
 };
 
 const Card = React.forwardRef(function Card(
@@ -42,7 +42,7 @@ const Card = React.forwardRef(function Card(
   return (
     <Tag
       ref={ref}
-      className={`rounded-card ${variantClass} ${paddingClass} ${interactiveClass} ${className}`.trim()}
+      className={`rounded-card-lg ${variantClass} ${paddingClass} ${interactiveClass} ${className}`.trim()}
       {...rest}
     >
       {children}

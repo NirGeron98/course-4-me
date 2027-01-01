@@ -12,10 +12,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange, className = "" }) =
         type="button"
         onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
         disabled={currentPage === 1}
-        className={`p-2 rounded-button ${
+        className={`flex h-10 w-10 items-center justify-center rounded-button ${
           currentPage === 1
-            ? "text-slate-300 cursor-not-allowed"
-            : "text-slate-600 hover:text-brand hover:bg-brand/10"
+            ? "text-slate-400 cursor-not-allowed"
+            : "text-slate-600 hover:text-brand hover:bg-brand-tint"
         }`}
         aria-label="עמוד קודם"
       >
@@ -31,10 +31,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange, className = "" }) =
               key={pageNumber}
               onClick={() => onPageChange(pageNumber)}
               aria-current={currentPage === pageNumber ? "page" : undefined}
-              className={`w-8 h-8 rounded-button text-sm font-medium ${
+              className={`h-10 w-10 rounded-button text-sm font-medium ${
                 currentPage === pageNumber
-                  ? "bg-brand text-white shadow-card"
-                  : "text-slate-600 hover:text-brand hover:bg-brand/10"
+                  ? "bg-brand text-white"
+                  : "text-slate-600 hover:text-brand hover:bg-brand-tint"
               }`}
             >
               {pageNumber}
@@ -46,10 +46,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange, className = "" }) =
         type="button"
         onClick={() => onPageChange(Math.min(currentPage + 1, totalPages))}
         disabled={currentPage === totalPages}
-        className={`p-2 rounded-button ${
+        className={`flex h-10 w-10 items-center justify-center rounded-button ${
           currentPage === totalPages
-            ? "text-slate-300 cursor-not-allowed"
-            : "text-slate-600 hover:text-brand hover:bg-brand/10"
+            ? "text-slate-400 cursor-not-allowed"
+            : "text-slate-600 hover:text-brand hover:bg-brand-tint"
         }`}
         aria-label="עמוד הבא"
       >

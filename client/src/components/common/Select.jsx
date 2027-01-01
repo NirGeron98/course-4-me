@@ -16,7 +16,7 @@ const BASE_FIELD =
   "w-full appearance-none rounded-button bg-surface-raised border text-slate-900 " +
   "transition-colors duration-ui ease-ui cursor-pointer " +
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 " +
-  "disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed";
+  "disabled:bg-slate-100 disabled:text-slate-700 disabled:cursor-not-allowed";
 
 const NEUTRAL_BORDER =
   "border-slate-300 hover:border-slate-400 focus-visible:border-brand focus-visible:ring-brand/40";
@@ -27,7 +27,7 @@ const DANGER_BORDER =
 // Same mobile sizing rules as Input: 16px text prevents iOS zoom, 44px touch
 // target. Extra inline-end padding reserves room for the chevron.
 const SIZE_CLASS =
-  "text-base sm:text-sm py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] pr-3 pl-9";
+  "text-base sm:text-sm py-2.5 sm:py-2 min-h-[48px] sm:min-h-[44px] pr-3 pl-9";
 
 const Select = React.forwardRef(function Select(
   {

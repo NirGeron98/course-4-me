@@ -27,15 +27,14 @@ const PasswordForm = ({
   messages
 }) => {
   return (
-    <div className="bg-white rounded-card-lg shadow-card p-8 border border-emerald-100">
-      <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
-        <Lock className="w-6 h-6 text-brand" aria-hidden="true" />
+    <div className="rounded-card-lg border border-slate-200 bg-surface-raised p-5 sm:p-7">
+      <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
         שינוי סיסמה
       </h2>
 
       <MessageAlert message={messages.password} />
 
-      <form onSubmit={handlePasswordUpdate} className="space-y-6">
+      <form onSubmit={handlePasswordUpdate} className="space-y-5">
         <Input
           label="סיסמה נוכחית"
           leftIcon={Lock}
@@ -81,15 +80,15 @@ const PasswordForm = ({
           }
         />
 
-        <div className="bg-accent-info-tint border border-accent-info-soft rounded-card p-4">
-          <h4 className="text-sm font-medium text-accent-info-strong mb-2">דרישות סיסמה:</h4>
-          <ul className="text-sm text-accent-info-strong space-y-1">
+        <div className="bg-brand-tint rounded-card p-4">
+          <h4 className="text-sm font-medium text-brand-strong mb-2">דרישות סיסמה:</h4>
+          <ul className="text-sm text-brand-strong space-y-1">
             <li className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full ${passwords.newPassword.length >= 6 ? 'bg-brand' : 'bg-slate-300'}`} aria-hidden="true"></div>
+              <div className={`w-2 h-2 rounded-full ${passwords.newPassword.length >= 6 ? 'bg-brand' : 'bg-slate-400'}`} aria-hidden="true"></div>
               לפחות 6 תווים
             </li>
             <li className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full ${passwords.newPassword === passwords.confirmPassword && passwords.newPassword ? 'bg-brand' : 'bg-slate-300'}`} aria-hidden="true"></div>
+              <div className={`w-2 h-2 rounded-full ${passwords.newPassword === passwords.confirmPassword && passwords.newPassword ? 'bg-brand' : 'bg-slate-400'}`} aria-hidden="true"></div>
               הסיסמאות תואמות
             </li>
           </ul>

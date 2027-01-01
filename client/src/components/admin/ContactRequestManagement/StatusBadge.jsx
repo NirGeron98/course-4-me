@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, Loader2, CheckCircle2 } from "lucide-react";
+import { Clock, RefreshCw, CheckCircle2 } from "lucide-react";
 
 // StatusBadge — small chip that renders a contact request status with
 // matching icon + color. Also exports the shared status catalog so the rest
@@ -9,17 +9,17 @@ export const STATUS_CATALOG = {
   pending: {
     text: "ממתין לטיפול",
     icon: Clock,
-    chip: "text-orange-700 bg-orange-50 border border-orange-100",
+    chip: "bg-score-mid text-score-mid-ink",
   },
   in_progress: {
     text: "בטיפול",
-    icon: Loader2,
-    chip: "text-blue-700 bg-blue-50 border border-blue-100",
+    icon: RefreshCw,
+    chip: "bg-slate-200 text-slate-800",
   },
   answered: {
     text: "נענתה",
     icon: CheckCircle2,
-    chip: "text-emerald-700 bg-emerald-50 border border-emerald-100",
+    chip: "bg-score-high text-score-high-ink",
   },
 };
 
@@ -38,10 +38,10 @@ const StatusBadge = ({ status, className = "" }) => {
   const Icon = entry.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${entry.chip} ${className}`.trim()}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-button text-sm font-medium ${entry.chip} ${className}`.trim()}
     >
       <Icon
-        className={`w-3 h-3 ${status === "in_progress" ? "animate-spin" : ""}`}
+        className="h-3.5 w-3.5"
         aria-hidden="true"
       />
       {entry.text}

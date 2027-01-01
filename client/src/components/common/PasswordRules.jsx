@@ -16,7 +16,7 @@ export const passwordSatisfiesRules = (password) =>
 const PasswordRules = ({ password = "" }) => {
   return (
     <ul
-      className="bg-surface-sunken border border-slate-200 rounded-card p-3.5 space-y-1.5"
+      className="bg-surface-sunken rounded-card p-3.5 space-y-1.5"
       aria-label="דרישות סיסמה"
     >
       {RULES.map((rule) => {

@@ -1,34 +1,25 @@
 import React from 'react';
-import { Shield, AlertCircle } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
-const SecurityInfo = () => {
-  return (
-    <div className="mt-8 bg-white rounded-card-lg shadow-card p-8 border border-emerald-100">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3">
-        <Shield className="w-6 h-6 text-emerald-600" />
-        מידע אבטחה
-      </h2>
+const TIPS = [
+  'השתמש בסיסמה חזקה וייחודית',
+  'אל תשתף את פרטי הכניסה שלך עם אחרים',
+  'התנתק מהמערכת כשאתה מסיים להשתמש בה',
+];
 
-      <div className="bg-blue-50 border border-blue-200 rounded-card p-4">
-        <h4 className="font-medium text-blue-800 mb-2">הגנת פרטיות</h4>
-        <p className="text-sm text-blue-700">
-          המידע שלך נשמר בצורה מוצפנת ואינו נחשף לגורמים חיצוניים.
-        </p>
-      </div>
-
-      <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-card">
-        <div className="flex items-center gap-2 mb-2">
-          <AlertCircle className="w-5 h-5 text-yellow-600" />
-          <h4 className="font-medium text-yellow-800">טיפים לאבטחה</h4>
-        </div>
-        <ul className="text-sm text-yellow-700 space-y-1">
-          <li>• השתמש בסיסמה חזקה וייחודית</li>
-          <li>• אל תשתף את פרטי הכניסה שלך עם אחרים</li>
-          <li>• התנתק מהמערכת כשאתה מסיים להשתמש בה</li>
-        </ul>
-      </div>
-    </div>
-  );
-};
+const SecurityInfo = () => (
+  <section className="rounded-card-lg border border-slate-200 bg-surface-raised p-5 sm:p-7">
+    <h2 className="text-2xl font-bold text-slate-900">מידע אבטחה</h2>
+    <p className="mt-2 text-slate-700">המידע שלך נשמר בצורה מוצפנת ואינו נחשף לגורמים חיצוניים.</p>
+    <ul className="mt-4 space-y-2 text-slate-800">
+      {TIPS.map((tip) => (
+        <li key={tip} className="flex items-center gap-2.5">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+          {tip}
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 export default SecurityInfo;

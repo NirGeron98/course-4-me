@@ -62,7 +62,7 @@ const AdminPanel = ({ user }) => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-danger-soft via-white to-danger-soft flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div className="text-center">
           <div className="bg-danger-soft rounded-full p-4 w-16 h-16 flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-8 h-8 text-danger" />
@@ -87,26 +87,26 @@ const AdminPanel = ({ user }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-tint via-white to-brand-soft" dir="rtl">
+    <div className="min-h-screen bg-surface pb-8" dir="rtl">
       <PageHero
         icon={Settings}
         title="פאנל ניהול מערכת"
         subtitle="ניהול קורסים ומרצים במערכת"
       />
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <div className="bg-white rounded-card-lg shadow-card border border-brand-soft">
-          <div className="flex border-b border-slate-200 overflow-x-auto">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="bg-surface-raised overflow-hidden rounded-card-lg border border-slate-200">
+          <div className="flex gap-1 overflow-x-auto border-b border-slate-200 p-2">
             {TABS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setActiveTab(key)}
                 aria-current={activeTab === key ? "page" : undefined}
-                className={`flex-1 min-w-max whitespace-nowrap py-3 sm:py-4 px-3 sm:px-6 text-sm sm:text-base text-center font-medium transition-colors duration-ui ${
+                className={`min-h-[44px] min-w-max flex-1 whitespace-nowrap rounded-button px-3 sm:px-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand text-sm sm:text-base text-center font-medium transition-colors duration-ui ${
                   activeTab === key
-                    ? "text-brand border-b-2 border-brand bg-brand-tint"
-                    : "text-slate-600 hover:text-brand"
+                    ? "bg-brand-tint font-bold text-brand"
+                    : "text-slate-700 hover:bg-slate-100"
                 }`}
               >
                 <Icon className="w-5 h-5 inline-block ml-2" aria-hidden="true" />

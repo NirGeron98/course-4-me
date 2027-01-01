@@ -1,10 +1,8 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { apiFetch } from "../hooks/useApi";
-import { useNavigate } from "react-router-dom";
 import { Plus, Users } from "lucide-react";
 import AddLecturerPopup from "../components/tracked-lecturers/AddLecturerPopup";
 import TrackedLecturerCard from "../components/tracked-lecturers/TrackedLecturerCard";
-import { getLecturerSlug } from '../utils/slugUtils';
 import { SkeletonCardGrid } from '../components/common/Skeleton';
 import PageLayout from '../components/common/PageLayout';
 import PageHero from '../components/common/PageHero';
@@ -48,7 +46,6 @@ const TrackedLecturers = () => {
   const [trackedLecturers, setTrackedLecturers] = useState([]);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const navigate = useNavigate();
 
   // Set page title
   useEffect(() => {
@@ -276,11 +273,6 @@ const TrackedLecturers = () => {
     }
   };
 
-  // Navigate to lecturer details page
-  const handleViewLecturerDetails = (lecturer) => {
-    navigate(`/lecturer/${getLecturerSlug(lecturer)}`);
-  };
-
   const hero = (
     <PageHero
       icon={Users}
@@ -297,12 +289,11 @@ const TrackedLecturers = () => {
   );
 
   return (
-    <PageLayout accent="slate" width="max-w-[1800px]" header={hero}>
+    <PageLayout header={hero}>
         {/* Loading: skeleton grid to avoid layout shift */}
         {isLoading ? (
-          <div className="mt-4" role="status">
+          <div role="status">
             <p className="sr-only">טוען מרצים...</p>
-            <div className="h-7 w-48 rounded bg-slate-200 animate-pulse mb-6" aria-hidden="true" />
             <SkeletonCardGrid count={6} />
           </div>
         ) : (
@@ -315,10 +306,10 @@ const TrackedLecturers = () => {
                 description="התחילו לעקוב אחר המרצים שמעניינים אתכם כדי לקבל גישה מהירה לביקורות ודירוגים"
                 actionLabel="הוסיפו את המרצה הראשון"
                 onAction={openPopup}
-                className="py-16 min-h-[50vh]"
+                className="py-16"
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 mt-2 sm:mt-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {trackedLecturers
                   .filter(({ lecturer }) => lecturer) // Filter out null/undefined lecturers
                   .map(({ lecturer }) => (
@@ -326,7 +317,6 @@ const TrackedLecturers = () => {
                       key={lecturer._id}
                       lecturer={lecturer}
                       onRemove={handleRemoveLecturer}
-                      onViewDetails={handleViewLecturerDetails}
                     />
                   ))
                 }

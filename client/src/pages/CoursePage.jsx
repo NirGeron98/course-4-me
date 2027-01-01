@@ -78,11 +78,11 @@ const CoursePage = ({ user }) => {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-100 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-surface flex items-center justify-center p-4">
                 <div className="text-center">
-                    <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">שגיאה בטעינת הקורס</h1>
-                    <p className="text-gray-600 mb-6">{error}</p>
+                    <AlertCircle className="h-12 w-12 text-danger mx-auto mb-4" />
+                    <h1 className="text-2xl font-bold text-slate-800 mb-2">שגיאה בטעינת הקורס</h1>
+                    <p className="text-slate-600 mb-6">{error}</p>
                     <Button onClick={() => navigate(-1)}>
                         חזור אחורה
                     </Button>
@@ -93,11 +93,11 @@ const CoursePage = ({ user }) => {
 
     if (!course) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-100 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-surface flex items-center justify-center p-4">
                 <div className="text-center">
-                    <BookOpen className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">קורס לא נמצא</h1>
-                    <p className="text-gray-600 mb-6">הקורס שחיפשת לא קיים במערכת</p>
+                    <BookOpen className="h-12 w-12 text-danger mx-auto mb-4" />
+                    <h1 className="text-2xl font-bold text-slate-800 mb-2">קורס לא נמצא</h1>
+                    <p className="text-slate-600 mb-6">הקורס שחיפשת לא קיים במערכת</p>
                     <Button onClick={() => navigate('/')}>
                         חזור לדף הבית
                     </Button>
@@ -108,33 +108,11 @@ const CoursePage = ({ user }) => {
 
     return (
         <PageLayout
-            accent="emerald"
-            width="max-w-7xl"
-            header={<CourseHeader course={course} stats={reviewStats} reviews={reviews} />}
-        >
-            {/* On phones the two columns flatten: statistics, actions, description, reviews. */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-                <div className="contents lg:col-span-2 lg:block lg:space-y-6">
-                    <div className="order-3 min-w-0 space-y-4 lg:space-y-6">
-                        <CourseDescription course={course} />
-                    </div>
-                    <div className="order-4 min-w-0">
-                        <CourseReviewsSection
-                            courseId={course._id}
-                            reviews={reviews}
-                            lecturers={course.lecturers || []}
-                            courseTitle={course.title}
-                            user={user}
-                            onReviewsChanged={refreshAllData}
-                        />
-                    </div>
-                </div>
-
-                <div className="contents lg:block lg:space-y-6">
-                    <div className="order-1">
-                        <CourseStatisticsCard stats={reviewStats} />
-                    </div>
-                    <div className="order-2 min-w-0">
+            header={
+                <CourseHeader
+                    course={course}
+                    stats={reviewStats}
+                    actions={
                         <QuickActions
                             onShowReviewForm={handleShowReviewForm}
                             courseId={course._id}
@@ -143,7 +121,22 @@ const CoursePage = ({ user }) => {
                             user={user}
                             onDataChanged={refreshAllData}
                         />
-                    </div>
+                    }
+                />
+            }
+        >
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+                <CourseStatisticsCard stats={reviewStats} />
+                <div className="min-w-0 space-y-8">
+                    <CourseDescription course={course} />
+                    <CourseReviewsSection
+                        courseId={course._id}
+                        reviews={reviews}
+                        lecturers={course.lecturers || []}
+                        courseTitle={course.title}
+                        user={user}
+                        onReviewsChanged={refreshAllData}
+                    />
                 </div>
             </div>
 

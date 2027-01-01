@@ -6,16 +6,11 @@ import TrackedCoursesList from "../components/dashboard/TrackedCoursesList";
 import CourseCarousel from "../components/dashboard/CourseCarousel";
 import LecturerCarousel from "../components/dashboard/LecturerCarousel";
 import { ElegantSecondaryLoading } from "../components/common/ElegantLoadingSpinner";
-import {
-  SkeletonStatGrid,
-  SkeletonSection,
-} from "../components/common/Skeleton";
+import { SkeletonSection } from "../components/common/Skeleton";
 import PageLayout from "../components/common/PageLayout";
-import StatsCards from "../components/dashboard/StatsCards";
 import { apiFetch, useApi } from "../hooks/useApi";
 import { useCourses } from "../hooks/useCourses";
 import { useTrackedCourses } from "../hooks/useTrackedCourses";
-import { useContactRequests } from "../hooks/useContactRequests";
 import useResponsiveVisibleCount from "../hooks/useResponsiveVisibleCount";
 import { COURSE_MUTATED_EVENT } from "../contexts/CourseDataContext";
 
@@ -26,8 +21,8 @@ const Dashboard = () => {
 
   const userFullName =
     typeof window !== "undefined"
-      ? localStorage.getItem("userFullName") || "User"
-      : "User";
+      ? localStorage.getItem("userFullName") || ""
+      : "";
 
   // Feature hooks — one call per logical resource.
   const {
@@ -42,14 +37,8 @@ const Dashboard = () => {
     refetch: refetchTrackedCourses,
   } = useTrackedCourses();
 
-  const {
-    requests: contactRequests,
-    loading: contactRequestsLoading,
-    refetch: refetchContactRequests,
-  } = useContactRequests();
-
-  // Inline one-off resources (lecturers + tracked lecturers) via the base useApi hook.
-  // Kept inline instead of a dedicated feature hook because they're only read here.
+  // Inline one-off resource (lecturers) via the base useApi hook.
+  // Kept inline instead of a dedicated feature hook because it is only read here.
   const {
     data: lecturersData,
     loading: lecturersLoading,
@@ -62,37 +51,6 @@ const Dashboard = () => {
     () => (Array.isArray(lecturersData) ? lecturersData : []),
     [lecturersData]
   );
-
-  const {
-    data: trackedLecturersData,
-    loading: trackedLecturersLoading,
-    refetch: refetchTrackedLecturers,
-  } = useApi(
-    ({ signal }) => apiFetch("/api/tracked-lecturers", { signal }),
-    []
-  );
-  const trackedLecturers = useMemo(
-    () => (Array.isArray(trackedLecturersData) ? trackedLecturersData : []),
-    [trackedLecturersData]
-  );
-
-  // Aggregated dashboard stats derived from hook state. No fetching here.
-  const stats = useMemo(
-    () => ({
-      coursesCount: trackedCourses.length,
-      contactRequestsCount: contactRequests.length,
-    }),
-    [trackedCourses.length, contactRequests.length]
-  );
-
-  // Per-section loading flags so each section can render progressively
-  // instead of gating the whole page behind one spinner.
-  const statsLoading =
-    coursesLoading ||
-    trackedCoursesLoading ||
-    lecturersLoading ||
-    trackedLecturersLoading ||
-    contactRequestsLoading;
 
   // UI-only state.
   const visibleCount = useResponsiveVisibleCount();
@@ -112,8 +70,6 @@ const Dashboard = () => {
         refetchCourses(),
         refetchTrackedCourses(),
         refetchLecturers(),
-        refetchTrackedLecturers(),
-        refetchContactRequests(),
       ]);
     } finally {
       setIsSecondaryLoading(false);
@@ -122,8 +78,6 @@ const Dashboard = () => {
     refetchCourses,
     refetchTrackedCourses,
     refetchLecturers,
-    refetchTrackedLecturers,
-    refetchContactRequests,
   ]);
 
   useEffect(() => {
@@ -132,23 +86,6 @@ const Dashboard = () => {
       delete window.refreshDashboardData;
     };
   }, [refreshAll]);
-
-  // Legacy cross-tab events for tracked lecturers — tracked courses already
-  // auto-refresh via useTrackedCourses' own listeners.
-  useEffect(() => {
-    const handleTrackedLecturerChange = () => refetchTrackedLecturers();
-    const handleStorage = (event) => {
-      if (event.key === "trackedLecturerChanged") refetchTrackedLecturers();
-    };
-    window.addEventListener("trackedLecturerAdded", handleTrackedLecturerChange);
-    window.addEventListener("trackedLecturerRemoved", handleTrackedLecturerChange);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener("trackedLecturerAdded", handleTrackedLecturerChange);
-      window.removeEventListener("trackedLecturerRemoved", handleTrackedLecturerChange);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [refetchTrackedLecturers]);
 
   // Global `courseMutated` broadcast — fired by any review/follow/unfollow
   // mutation via `CourseDataContext.broadcastCourseMutation`. When it fires
@@ -193,28 +130,6 @@ const Dashboard = () => {
     }, 5000);
     return () => clearInterval(interval);
   }, [lecturers.length, visibleCount]);
-
-  // Presentation helpers.
-  const formatLecturersDisplay = (list, max = 3, badgeClassName = "bg-blue-200 text-blue-800") => {
-    if (!Array.isArray(list) || list.length === 0) return "לא זמין";
-    const names = list
-      .map((l) => (typeof l === "string" ? l : l?.name || ""))
-      .filter(Boolean);
-    const displayed = names.slice(0, max).join(", ");
-    const remaining = names.length - max;
-    return (
-      <span className="flex items-center gap-2 flex-wrap">
-        <span>{displayed}</span>
-        {remaining > 0 && (
-          <span
-            className={`text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${badgeClassName}`}
-          >
-            +{remaining} מרצים נוספים
-          </span>
-        )}
-      </span>
-    );
-  };
 
   const handleCourseClick = (course) => {
     setSelectedCourse(course);
@@ -266,7 +181,6 @@ const Dashboard = () => {
 
   return (
     <PageLayout
-      accent="emerald"
       header={
         <>
           {isSecondaryLoading && (
@@ -276,21 +190,6 @@ const Dashboard = () => {
         </>
       }
     >
-      {statsLoading ? (
-        <SkeletonStatGrid />
-      ) : (
-      <StatsCards
-        coursesCount={stats.coursesCount}
-        trackedLecturersCount={
-          trackedLecturers.filter(({ lecturer }) => lecturer).length
-        }
-        contactRequestsCount={stats.contactRequestsCount}
-        refreshData={refreshAll}
-        isLoadedFromCache={false}
-        allCoursesCount={allCourses.length}
-        lecturersCount={lecturers.length}
-      />
-      )}
       {trackedCoursesLoading ? (
         <SkeletonSection />
       ) : (
@@ -299,11 +198,9 @@ const Dashboard = () => {
         visibleCourses={visibleTrackedCourses}
         visibleCount={visibleCount}
         carouselIndex={trackedCarouselIndex}
-        setCarouselIndex={setTrackedCarouselIndex}
         onPrev={handleTrackedPrev}
         onNext={handleTrackedNext}
         onCourseClick={handleTrackedCourseClick}
-        formatLecturersDisplay={formatLecturersDisplay}
         emptyActionLabel="עבור לקורסים שלי"
         onEmptyAction={() => navigate("/tracked-courses")}
       />
@@ -320,8 +217,6 @@ const Dashboard = () => {
         onPrev={handleCourseCarouselPrev}
         onNext={handleCourseCarouselNext}
         onCourseClick={handleCourseClick}
-        formatLecturersDisplay={formatLecturersDisplay}
-        setCarouselIndex={setCourseCarouselIndex}
       />
       )}
       {lecturersLoading ? (
@@ -334,7 +229,6 @@ const Dashboard = () => {
         carouselIndex={lecturerCarouselIndex}
         onPrev={handleLecturerCarouselPrev}
         onNext={handleLecturerCarouselNext}
-        setCarouselIndex={setLecturerCarouselIndex}
       />
       )}
       {isModalOpen && (

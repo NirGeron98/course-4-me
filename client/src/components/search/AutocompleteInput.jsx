@@ -102,7 +102,7 @@ const AutocompleteInput = ({
     <div className="relative">
       {/* Input Field */}
       <div className="relative">
-        <div className="absolute right-3 top-3.5 text-gray-400">
+        <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
           <Search className="w-4 h-4" />
         </div>
         <input
@@ -113,19 +113,20 @@ const AutocompleteInput = ({
           onFocus={handleInputFocus}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full pr-10 pl-10 py-3 border border-gray-300 rounded-card focus:ring-2 focus-visible:ring-2 focus-visible:ring-brand focus:border-transparent"
+          className="min-h-[48px] w-full rounded-button border border-slate-300 bg-surface-raised px-10 text-base text-slate-900 placeholder-slate-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:min-h-[44px] sm:text-sm"
         />
-        <div className="absolute left-3 top-3.5 flex items-center gap-1">
+        <div className="absolute inset-y-0 left-3 flex items-center gap-1">
           {selectedOption ? (
             <button
               onClick={handleClear}
-              className="text-gray-400 hover:text-red-500 transition-colors"
+              aria-label="נקה"
+              className="text-slate-400 hover:text-danger transition-colors"
               type="button"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-slate-400" />
           )}
         </div>
       </div>
@@ -134,7 +135,7 @@ const AutocompleteInput = ({
       {isOpen && (
         <div
           ref={dropdownRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-card shadow-card z-50 max-h-64 overflow-y-auto"
+          className="absolute top-full left-0 right-0 mt-1 bg-surface-raised border border-slate-200 rounded-card shadow-elevated z-50 max-h-64 overflow-y-auto"
         >
           {filteredOptions.length > 0 ? (
             <div className="py-2">
@@ -142,14 +143,14 @@ const AutocompleteInput = ({
                 <button
                   key={option[valueKey]}
                   onClick={() => handleOptionSelect(option)}
-                  className="w-full px-4 py-3 text-right hover:bg-blue-50 transition-colors flex items-center justify-between group"
+                  className="w-full px-4 py-3 text-right hover:bg-brand-tint transition-colors flex items-center justify-between group"
                 >
-                  <span className="text-gray-700 group-hover:text-blue-700">
+                  <span className="text-slate-800">
                     {option[displayKey]}
                   </span>
                   {/* Optional: Show additional info */}
                   {option.department && (
-                    <span className="text-xs text-gray-500 group-hover:text-blue-500">
+                    <span className="text-xs text-slate-500">
                       {option.department}
                     </span>
                   )}
@@ -158,7 +159,7 @@ const AutocompleteInput = ({
               
               {/* Show "more results" indicator if there are more options */}
               {options.length > maxResults && searchTerm && (
-                <div className="px-4 py-2 text-xs text-gray-500 text-center border-t border-gray-100">
+                <div className="px-4 py-2 text-xs text-slate-500 text-center border-t border-slate-200">
                   {options.filter(option => 
                     option[displayKey].toLowerCase().includes(searchTerm.toLowerCase())
                   ).length - maxResults} תוצאות נוספות...
@@ -166,11 +167,11 @@ const AutocompleteInput = ({
               )}
             </div>
           ) : searchTerm ? (
-            <div className="py-4 px-4 text-center text-gray-500 text-sm">
+            <div className="py-4 px-4 text-center text-slate-500 text-sm">
               לא נמצאו תוצאות עבור "{searchTerm}"
             </div>
           ) : (
-            <div className="py-4 px-4 text-center text-gray-500 text-sm">
+            <div className="py-4 px-4 text-center text-slate-500 text-sm">
               התחל להקליד לחיפוש...
             </div>
           )}

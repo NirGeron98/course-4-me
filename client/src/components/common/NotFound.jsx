@@ -9,11 +9,11 @@ const NotFound = ({ isLoggedIn }) => {
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-surface flex items-center justify-center px-4"
+      className="min-h-[80vh] bg-surface flex items-center justify-center px-4"
     >
       <div className="text-center">
-        <h1 className="text-6xl font-bold text-slate-800 mb-2">404</h1>
-        <p className="text-muted text-lg mb-8">הדף שחיפשת לא נמצא</p>
+        <h1 className="mb-2 text-8xl font-extrabold text-brand sm:text-9xl">404</h1>
+        <p className="mb-8 text-xl text-slate-800">הדף שחיפשת לא נמצא</p>
         <Button
           as={Link}
           to={isLoggedIn ? "/dashboard" : "/login"}

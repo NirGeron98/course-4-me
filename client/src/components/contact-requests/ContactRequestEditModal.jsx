@@ -3,14 +3,11 @@ import { Save } from "lucide-react";
 import Modal, { ModalFooter } from "../common/Modal";
 import Button from "../common/Button";
 import Input from "../common/Input";
+import Select from "../common/Select";
 import Alert from "../common/Alert";
 
-// ContactRequestEditModal — the previous inline "Edit Modal" migrated onto
-// the shared Modal primitive. Owns only form-field state; validation and the
-// actual update call stay in the parent shell (same split as
-// CourseFormModal / LecturerFormModal). The subject field stays a native
-// <select> since Input has no select variant, matching the admin panels'
-// convention of using a raw <select> for status/subject dropdowns.
+// ContactRequestEditModal — owns only form-field state; the update call stays in
+// the parent page.
 
 const SUBJECT_OPTIONS = [
   { value: "", label: "בחר נושא..." },
@@ -71,25 +68,18 @@ const ContactRequestEditModal = ({
       >
         {displayError && <Alert type="error" message={displayError} />}
 
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2 sm:mb-3">
-            נושא הפנייה <span className="text-danger mr-1">*</span>
-          </label>
-          <select
-            value={formData.subject}
-            onChange={(event) =>
-              setFormData((prev) => ({ ...prev, subject: event.target.value }))
-            }
-            className="w-full px-3 sm:px-4 py-3 sm:py-4 border border-gray-300 rounded-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:border-brand text-sm sm:text-base"
-            required
-          >
-            {SUBJECT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="נושא הפנייה"
+          value={formData.subject}
+          onChange={(event) => setFormData((prev) => ({ ...prev, subject: event.target.value }))}
+          required
+        >
+          {SUBJECT_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Select>
 
         <Input
           as="textarea"

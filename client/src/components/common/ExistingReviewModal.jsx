@@ -1,5 +1,8 @@
 import React from 'react';
-import { X, Edit3, Star } from 'lucide-react';
+import { Pencil } from 'lucide-react';
+import Button from './Button';
+import Modal from './Modal';
+import RatingBadge from './RatingBadge';
 
 const ExistingReviewModal = ({ onEdit, onCancel, existingReview, reviewType = 'lecturer' }) => {
     
@@ -19,19 +22,19 @@ const ExistingReviewModal = ({ onEdit, onCancel, existingReview, reviewType = 'l
     const getCriteria = () => {
         if (actualReviewType === 'course') {
             return [
-                { key: 'interest', label: 'עניין', color: 'red' },
-                { key: 'difficulty', label: 'קושי', color: 'yellow' },
-                { key: 'workload', label: 'השקעה', color: 'orange' }, // Fixed: removed duplicate and used correct label
-                { key: 'teachingQuality', label: 'איכות הוראה', color: 'purple' },
-                { key: 'recommendation', label: 'המלצה', color: 'green' } // Added missing recommendation field
+                { key: 'interest', label: 'עניין' },
+                { key: 'difficulty', label: 'קושי' },
+                { key: 'workload', label: 'השקעה' },
+                { key: 'teachingQuality', label: 'איכות הוראה' },
+                { key: 'recommendation', label: 'המלצה' }
             ];
         } else {
             return [
-                { key: 'clarity', label: 'בהירות', color: 'blue' },
-                { key: 'responsiveness', label: 'התחשבות', color: 'green' },
-                { key: 'availability', label: 'זמינות', color: 'orange' },
-                { key: 'organization', label: 'ארגון', color: 'red' },
-                { key: 'knowledge', label: 'עומק הידע', color: 'yellow' }
+                { key: 'clarity', label: 'בהירות' },
+                { key: 'responsiveness', label: 'התחשבות' },
+                { key: 'availability', label: 'זמינות' },
+                { key: 'organization', label: 'ארגון' },
+                { key: 'knowledge', label: 'עומק הידע' }
             ];
         }
     };
@@ -44,14 +47,9 @@ const ExistingReviewModal = ({ onEdit, onCancel, existingReview, reviewType = 'l
             return existingReview.overallRating;
         }
         
-        // For course reviews, calculate based on the actual criteria
+        // Course reviews show their recommendation, like every other review card.
         if (actualReviewType === 'course') {
-            const courseSum = (existingReview.interest || 0) + 
-                            (existingReview.difficulty || 0) + 
-                            (existingReview.workload || 0) + 
-                            (existingReview.teachingQuality || 0) + 
-                            (existingReview.recommendation || 0);
-            return (courseSum / 5).toFixed(1);
+            return existingReview.recommendation || 0;
         } else {
             // For lecturer reviews
             const sum = criteria.reduce((total, criterion) => {
@@ -62,39 +60,6 @@ const ExistingReviewModal = ({ onEdit, onCancel, existingReview, reviewType = 'l
     };
 
     const overallRating = calculateOverallRating();
-
-    const renderStars = (rating) => {
-        const stars = [];
-        const fullStars = Math.floor(rating);
-        const hasHalfStar = rating % 1 >= 0.5;
-
-        for (let i = 0; i < fullStars; i++) {
-            stars.push(<Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />);
-        }
-
-        if (hasHalfStar) {
-            stars.push(<Star key="half" className="w-4 h-4 fill-yellow-200 text-yellow-400" />);
-        }
-
-        const emptyStars = 5 - Math.ceil(rating);
-        for (let i = 0; i < emptyStars; i++) {
-            stars.push(<Star key={`empty-${i}`} className="w-4 h-4 text-gray-300" />);
-        }
-
-        return stars;
-    };
-
-    const getColorClass = (color) => {
-        const colorMap = {
-            blue: 'text-blue-600',
-            green: 'text-green-600',
-            orange: 'text-orange-600',
-            red: 'text-red-600',
-            yellow: 'text-yellow-600',
-            purple: 'text-purple-600'
-        };
-        return colorMap[color] || 'text-gray-600';
-    };
 
     const getTitle = () => {
         if (actualReviewType === 'course') {
@@ -113,92 +78,42 @@ const ExistingReviewModal = ({ onEdit, onCancel, existingReview, reviewType = 'l
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4" dir="rtl">
-            <div className="bg-white rounded-card-lg shadow-elevated max-w-lg w-full overflow-hidden animate-in fade-in duration-ui">
-                {/* Header */}
-                <div className={`bg-gradient-to-r ${actualReviewType === 'course' ? 'from-emerald-500 to-emerald-600' : 'from-purple-500 to-purple-600'} text-white p-6`}>
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-bold">ביקורת קיימת נמצאה</h2>
-                        <button
-                            onClick={onCancel}
-                            className="text-white hover:text-opacity-80 transition-colors bg-white/20 rounded-full p-2 hover:bg-white/30"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
+        <Modal isOpen onClose={onCancel} title={getTitle()} description={getDescription()} size="lg">
+            <div className="rounded-card bg-surface-sunken p-4">
+                <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm text-muted">
+                        נכתבה ב-{new Date(existingReview.createdAt).toLocaleDateString('he-IL')}
+                    </span>
+                    <RatingBadge rating={parseFloat(overallRating)} />
                 </div>
-
-                {/* Content */}
-                <div className="p-6">
-                    <div className="text-center mb-6">
-                        <div className="mb-4">
-                            <div className={`w-16 h-16 ${actualReviewType === 'course' ? 'bg-emerald-100' : 'bg-purple-100'} rounded-full flex items-center justify-center mx-auto mb-3`}>
-                                <Edit3 className={`w-8 h-8 ${actualReviewType === 'course' ? 'text-emerald-500' : 'text-purple-500'}`} />
-                            </div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                                {getTitle()}
-                            </h3>
-                            <p className="text-gray-600 text-sm">
-                                {getDescription()}
-                            </p>
+                {existingReview.comment && (
+                    <p className="mt-3 line-clamp-4 break-words leading-relaxed text-slate-800">{existingReview.comment}</p>
+                )}
+                <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+                    {criteria.map(({ key, label }) => (
+                        <div key={key} className="flex items-baseline gap-1.5">
+                            <dt className="text-muted">{label}</dt>
+                            <dd className="font-bold tabular-nums text-slate-900">{existingReview[key] || 0}</dd>
                         </div>
-
-                        {/* Current Review Preview */}
-                        <div className="bg-gray-50 rounded-card p-4 mb-6">
-                            <div className="flex items-center justify-center gap-2 mb-3">
-                                <div className="flex gap-1">
-                                    {renderStars(parseFloat(overallRating))}
-                                </div>
-                                <span className="text-sm font-medium text-gray-700">
-                                    {overallRating}/5.0
-                                </span>
-                            </div>
-                            
-                            {/* Dynamic criteria display */}
-                            <div className="grid grid-cols-5 gap-2 text-xs mb-3">
-                                {criteria.map((criterion) => (
-                                    <div key={criterion.key} className="text-center">
-                                        <div className="text-gray-600 mb-1">{criterion.label}</div>
-                                        <div className={`font-bold ${getColorClass(criterion.color)}`}>
-                                            {existingReview[criterion.key] || 0}/5
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {existingReview.comment && (
-                                <div className="mt-3 p-3 bg-white rounded-card">
-                                    <p className="text-xs text-gray-700 italic">
-                                        "{existingReview.comment.substring(0, 100)}{existingReview.comment.length > 100 ? '...' : ''}"
-                                    </p>
-                                </div>
-                            )}
-
-                            <div className="mt-2 text-xs text-gray-500">
-                                נכתבה ב-{new Date(existingReview.createdAt).toLocaleDateString('he-IL')}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex gap-3">
-                        <button
-                            onClick={onCancel}
-                            className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-card transition-colors font-medium"
-                        >
-                            ביטול
-                        </button>
-                        <button
-                            onClick={onEdit}
-                            className={`flex-1 ${actualReviewType === 'course' ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-purple-500 hover:bg-purple-600'} text-white py-3 rounded-card transition-colors flex items-center justify-center gap-2 font-medium`}
-                        >
-                            <Edit3 className="w-4 h-4" />
-                            ערוך ביקורת
-                        </button>
-                    </div>
-                </div>
+                    ))}
+                </dl>
             </div>
-        </div>
+
+            <div className="mt-5 flex gap-3">
+                <Button variant="secondary" size="lg" className="flex-1" onClick={onCancel}>
+                    ביטול
+                </Button>
+                <Button
+                    variant={actualReviewType === 'course' ? 'primary' : 'lecturer'}
+                    size="lg"
+                    className="flex-1"
+                    leftIcon={Pencil}
+                    onClick={onEdit}
+                >
+                    ערוך ביקורת
+                </Button>
+            </div>
+        </Modal>
     );
 };
 

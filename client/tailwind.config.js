@@ -1,95 +1,48 @@
-// Tailwind design tokens for the Course4Me "Elegant & Minimalist" system.
-// See client/UI_REFINEMENTS.md for usage guidelines and primitive component APIs.
+// Tailwind design tokens for Course4Me. Colors live in theme/palette.js, which
+// defines the light and the dark value of every one of them.
+const plugin = require("tailwindcss/plugin");
+const {
+  themeColors,
+  fills,
+  lightVariables,
+  darkVariables,
+} = require("./theme/palette");
+
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  darkMode: "class",
   theme: {
     extend: {
       fontFamily: {
         sans: [
-          "Heebo",
+          '"Rubik Variable"',
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
           "Roboto",
-          "Oxygen",
-          "Ubuntu",
-          "Cantarell",
-          "Fira Sans",
-          "Droid Sans",
           "Helvetica Neue",
           "sans-serif",
         ],
       },
-      // Semantic color tokens. Prefer these over raw gray-X so color tweaks
-      // can happen in one place.
-      colors: {
-        surface: "#f8fafc",
-        "surface-raised": "#ffffff",
-        "surface-sunken": "#f1f5f9",
-        muted: "#64748b",
-        "muted-strong": "#475569",
-        brand: {
-          DEFAULT: "#059669",
-          soft: "#d1fae5",
-          strong: "#047857",
-          tint: "#ecfdf5",
-        },
-        danger: {
-          DEFAULT: "#dc2626",
-          soft: "#fee2e2",
-          strong: "#b91c1c",
-        },
-        // Entity accent families: courses/self = emerald (same hue as brand),
-        // lecturers = purple, search/contact = indigo. Prefer these over raw
-        // emerald-*/purple-*/indigo-* so the mapping stays consistent app-wide.
-        accent: {
-          course: {
-            DEFAULT: "#059669",
-            soft: "#d1fae5",
-            strong: "#047857",
-            tint: "#ecfdf5",
-          },
-          lecturer: {
-            DEFAULT: "#9333ea",
-            soft: "#f3e8ff",
-            strong: "#7e22ce",
-            tint: "#faf5ff",
-          },
-          info: {
-            DEFAULT: "#4f46e5",
-            soft: "#e0e7ff",
-            strong: "#4338ca",
-            tint: "#eef2ff",
-          },
-        },
-      },
-      textColor: {
-        muted: "#64748b",
-        "muted-strong": "#475569",
-      },
-      backgroundColor: {
-        surface: "#f8fafc",
-        "surface-raised": "#ffffff",
-        "surface-sunken": "#f1f5f9",
-      },
+      colors: themeColors,
+      backgroundColor: fills,
+      gradientColorStops: fills,
       borderRadius: {
         card: "1rem",
-        "card-lg": "1.25rem",
-        button: "0.75rem",
+        "card-lg": "1.375rem",
+        button: "0.875rem",
+        hero: "1.875rem",
       },
       boxShadow: {
-        // Subtle shadow for regular cards / list rows.
-        card: "0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06)",
+        // Resting cards rely on their border; the shadow only grounds them.
+        card: "0 1px 2px 0 rgb(var(--c-shadow) / 0.05)",
         "card-hover":
-          "0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06)",
-        // Slightly richer resting shadow for hero/feature cards, between card-hover and elevated.
-        "card-lg":
-          "0 8px 12px -3px rgb(15 23 42 / 0.10), 0 3px 5px -3px rgb(15 23 42 / 0.08)",
-        // Stronger shadow for modals, popovers, menus.
+          "0 6px 16px -4px rgb(var(--c-shadow) / 0.12), 0 2px 4px -2px rgb(var(--c-shadow) / 0.06)",
+        "card-lg": "0 8px 20px -6px rgb(var(--c-shadow) / 0.12)",
+        // Popovers, menus and modals.
         elevated:
-          "0 10px 15px -3px rgb(15 23 42 / 0.12), 0 4px 6px -4px rgb(15 23 42 / 0.10)",
-        "elevated-lg":
-          "0 25px 50px -12px rgb(15 23 42 / 0.25)",
+          "0 12px 28px -6px rgb(var(--c-shadow) / 0.2), 0 4px 8px -4px rgb(var(--c-shadow) / 0.1)",
+        "elevated-lg": "0 28px 60px -12px rgb(var(--c-shadow) / 0.4)",
       },
       transitionDuration: {
         ui: "200ms",
@@ -108,5 +61,12 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) => {
+      addBase({
+        ":root": { ...lightVariables, colorScheme: "light" },
+        ".dark": { ...darkVariables, colorScheme: "dark" },
+      });
+    }),
+  ],
 };

@@ -3,6 +3,7 @@ import { apiFetch } from "../../hooks/useApi";
 import { Search, Loader2, Users } from "lucide-react";
 import LecturerItem from "./LecturerItem";
 import LecturerDetailsModal from "./LecturerDetailsModal";
+import Input from "../common/Input";
 import Modal from "../common/Modal";
 import Button from "../common/Button";
 import EmptyState from "../common/EmptyState";
@@ -186,26 +187,30 @@ const AddLecturerPopup = ({ onClose, onLecturerAdded }) => {
 
   return (
     <Modal isOpen onClose={onClose} title="הוספת מרצה למעקב" size="lg">
-        <div className="relative mb-6">
-          <Search className="absolute right-3 top-3 text-gray-400 w-5 h-5" />
-          <input
-            type="text"
-            placeholder="חפש לפי שם, מחלקה, מוסד או אימייל..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-card focus:ring-2 focus:ring-purple-500"
-            dir="rtl"
-          />
-        </div>
+        <Input
+          type="search"
+          aria-label="חיפוש מרצה"
+          leftIcon={Search}
+          placeholder="שם, מחלקה, מוסד או אימייל..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+
+        {!isLoading && !error && (
+          <p className="mb-2 mt-3 text-sm text-muted" role="status">
+            {filteredLecturers.length} מרצים זמינים להוספה
+            {searchTerm && ` (מתוך ${allLecturers.length} סה"כ)`}
+          </p>
+        )}
 
         {isLoading ? (
           <div className="flex justify-center items-center py-10">
-            <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
-            <span className="mr-2 text-gray-600">טוען מרצים...</span>
+            <Loader2 className="w-6 h-6 animate-spin text-accent-lecturer" />
+            <span className="mr-2 text-muted">טוען מרצים...</span>
           </div>
         ) : error ? (
           <div className="text-center py-10">
-            <p className="text-red-500 text-sm mb-4">{error}</p>
+            <p className="mb-4 text-danger" role="alert">{error}</p>
             <Button onClick={fetchData}>
               נסה שוב
             </Button>
@@ -217,19 +222,19 @@ const AddLecturerPopup = ({ onClose, onLecturerAdded }) => {
                 icon={Search}
                 title="לא נמצאו מרצים התואמים לחיפוש"
                 description="נסה לחפש במילים אחרות"
-                className="border-0 bg-transparent"
+                className="border-0"
               />
             ) : (
               <EmptyState
                 icon={Users}
                 title="כל המרצים כבר במעקב!"
                 description="נראה שאתה עוקב אחר כל המרצים הזמינים במערכת"
-                className="border-0 bg-transparent"
+                className="border-0"
               />
             )}
           </div>
         ) : (
-          <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-2">
+          <div className="space-y-2">
             {filteredLecturers.map((lecturer) => (
               <LecturerItem
                 key={lecturer._id}
@@ -239,16 +244,6 @@ const AddLecturerPopup = ({ onClose, onLecturerAdded }) => {
                 isAdding={isAdding === lecturer._id}
               />
             ))}
-          </div>
-        )}
-
-        {/* Counter showing available lecturers */}
-        {!isLoading && !error && (
-          <div className="mt-4 pt-4 border-t border-gray-200 text-center">
-            <p className="text-xs text-gray-500">
-              {filteredLecturers.length} מרצים זמינים להוספה
-              {searchTerm && ` (מתוך ${allLecturers.length} סה"כ)`}
-            </p>
           </div>
         )}
 

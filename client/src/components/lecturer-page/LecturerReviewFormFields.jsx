@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import Input from "../common/Input";
+import { lecturerSelectStyles } from "../common/selectStyles";
 import ReviewRatingSliders from "../common/ReviewRatingSliders";
 import AnonymousToggle from "../common/AnonymousToggle";
 import Alert from "../common/Alert";
@@ -19,44 +20,13 @@ import Alert from "../common/Alert";
 // Consumes state + handlers from useLecturerReviewForm. Holds no business logic.
 
 const RATING_CRITERIA = [
-  { key: "clarity", label: "בהירות הוראה", icon: Eye, colorClass: "bg-blue-500", iconClass: "text-blue-600" },
-  { key: "responsiveness", label: "התחשבות בסטודנטים", icon: Users, colorClass: "bg-emerald-500", iconClass: "text-emerald-600" },
-  { key: "availability", label: "זמינות", icon: Clock, colorClass: "bg-orange-500", iconClass: "text-orange-600" },
-  { key: "organization", label: "ארגון השיעור", icon: Zap, colorClass: "bg-rose-500", iconClass: "text-rose-600" },
-  { key: "knowledge", label: "עומק הידע", icon: Star, colorClass: "bg-amber-500", iconClass: "text-amber-600" },
+  { key: "clarity", label: "בהירות הוראה", icon: Eye },
+  { key: "responsiveness", label: "התחשבות בסטודנטים", icon: Users },
+  { key: "availability", label: "זמינות", icon: Clock },
+  { key: "organization", label: "ארגון השיעור", icon: Zap },
+  { key: "knowledge", label: "עומק הידע", icon: Star },
 ];
 
-// react-select visual overrides to match the Phase 2 design tokens.
-const selectStyles = {
-  control: (provided, state) => ({
-    ...provided,
-    minHeight: "42px",
-    borderRadius: "0.75rem",
-    borderColor: state.isFocused ? "#8b5cf6" : "#e2e8f0",
-    boxShadow: state.isFocused ? "0 0 0 2px rgba(139, 92, 246, 0.15)" : "none",
-    "&:hover": { borderColor: "#8b5cf6" },
-  }),
-  multiValue: (provided) => ({
-    ...provided,
-    backgroundColor: "#f3e8ff",
-    borderRadius: "6px",
-  }),
-  multiValueLabel: (provided) => ({
-    ...provided,
-    color: "#581c87",
-    fontWeight: 500,
-  }),
-  placeholder: (provided) => ({ ...provided, color: "#94a3b8" }),
-  option: (provided, state) => ({
-    ...provided,
-    backgroundColor: state.isSelected
-      ? "#8b5cf6"
-      : state.isFocused
-      ? "#faf5ff"
-      : "white",
-    color: state.isSelected ? "white" : "#334155",
-  }),
-};
 
 const CoursesPicker = ({
   isEdit,
@@ -86,14 +56,14 @@ const CoursesPicker = ({
   if (!isEdit && courses.length === 1) {
     const only = courses[0];
     return (
-      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-card">
-        <div className="flex items-center gap-2 text-emerald-700">
+      <div className="p-3 bg-accent-lecturer-tint rounded-card">
+        <div className="flex items-center gap-2 text-accent-lecturer">
           <Award className="w-5 h-5" aria-hidden="true" />
           <span className="font-medium">
             {only.title} ({only.courseNumber})
           </span>
         </div>
-        <p className="text-xs text-emerald-600 mt-1">
+        <p className="text-xs text-accent-lecturer mt-1">
           הקורס נבחר אוטומטית מכיוון שזה הקורס היחיד של המרצה
         </p>
       </div>
@@ -109,7 +79,7 @@ const CoursesPicker = ({
       placeholder={isEdit ? "בחר קורסים לעדכון..." : "בחר קורסים..."}
       isSearchable
       classNamePrefix="react-select"
-      styles={selectStyles}
+      styles={lecturerSelectStyles}
       noOptionsMessage={() => "לא נמצאו קורסים"}
     />
   );
@@ -134,7 +104,7 @@ const LecturerReviewFormFields = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-end">
         <div>
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-1.5">
-            <Award className="w-4 h-4 text-brand" aria-hidden="true" />
+            <Award className="w-4 h-4 text-accent-lecturer" aria-hidden="true" />
             {isEdit ? "עדכן קורסים" : courses.length === 1 ? "קורס נבחר אוטומטית" : "בחר קורסים *"}
           </label>
           <CoursesPicker
@@ -155,6 +125,7 @@ const LecturerReviewFormFields = ({
 
       <ReviewRatingSliders
         criteria={RATING_CRITERIA}
+        tone="lecturer"
         values={formData}
         onChange={(key, next) => setField(key, next)}
       />

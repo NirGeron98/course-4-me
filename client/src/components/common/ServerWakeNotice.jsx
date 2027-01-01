@@ -12,7 +12,7 @@ const ServerWakeNotice = ({ className = "" }) => {
     <div
       role="status"
       dir="rtl"
-      className={`flex items-start gap-3 p-4 rounded-card border border-brand-soft bg-brand-tint text-brand-strong ${className}`}
+      className={`flex items-start gap-3 p-4 rounded-card bg-brand-tint text-brand-strong ${className}`}
     >
       <Loader2 className="w-5 h-5 shrink-0 mt-0.5 animate-spin" aria-hidden="true" />
       <p className="text-sm font-medium">

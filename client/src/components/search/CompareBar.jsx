@@ -9,7 +9,7 @@ const CompareBar = ({ courses, onClear }) => {
   if (courses.length === 0) return null;
 
   return (
-    <div className="sticky bottom-3 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-card-lg border border-slate-200 bg-white p-3 shadow-elevated">
+    <div className="sticky bottom-3 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-card-lg border border-slate-200 bg-surface-raised p-3 shadow-elevated">
       <p className="min-w-0 truncate text-sm text-slate-700" role="status">
         <span className="font-semibold">{courses.length} להשוואה:</span>{' '}
         {courses.map((course) => course.title).join(', ')}

@@ -31,7 +31,7 @@ const AnonymousToggle = ({
     <label
       htmlFor={inputId}
       dir="rtl"
-      className={`flex items-center justify-between gap-3 rounded-card border border-slate-200 bg-surface-raised px-3 py-2.5 shadow-card transition-colors duration-ui ease-ui ${
+      className={`flex items-center justify-between gap-3 rounded-card border border-slate-200 bg-surface-raised px-3 py-2.5 transition-colors duration-ui ease-ui ${
         disabled
           ? "opacity-60 cursor-not-allowed"
           : "hover:border-brand/40 cursor-pointer"
@@ -39,8 +39,8 @@ const AnonymousToggle = ({
     >
       <div className="flex items-start gap-2.5 min-w-0">
         <span
-          className={`shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-full transition-colors duration-ui ease-ui ${
-            checked ? "bg-brand/10 text-brand" : "bg-slate-100 text-slate-500"
+          className={`shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-button transition-colors duration-ui ease-ui ${
+            checked ? "bg-brand-tint text-brand" : "bg-slate-100 text-slate-500"
           }`}
           aria-hidden="true"
         >
@@ -71,7 +71,7 @@ const AnonymousToggle = ({
         />
         <span
           aria-hidden="true"
-          className="w-11 h-6 rounded-full bg-slate-300 transition-colors duration-ui ease-ui peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 peer-focus-visible:ring-offset-2"
+          className="w-11 h-6 rounded-full bg-slate-300 transition-colors duration-ui ease-ui dark:bg-slate-500 peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 peer-focus-visible:ring-offset-2"
         />
         <span
           aria-hidden="true"

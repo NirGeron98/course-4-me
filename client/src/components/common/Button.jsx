@@ -7,8 +7,10 @@ import { Loader2 } from "lucide-react";
 //  - secondary: outlined neutral action
 //  - ghost: borderless tonal action
 //  - soft: tinted brand action for secondary emphasis (nav pills, quick actions)
-//  - info: filled blue action (search accent)
 //  - danger: destructive action
+//  - lecturer: filled purple action on lecturer screens
+//  - banner / bannerGhost (and the bannerLecturer pair): main and secondary
+//    action inside a page Banner
 // Sizes: sm | md | lg
 // Props:
 //  - loading: shows a spinner, disables clicks, keeps layout stable
@@ -17,29 +19,37 @@ import { Loader2 } from "lucide-react";
 const BASE =
   "inline-flex items-center justify-center gap-2 font-semibold rounded-button " +
   "transition-all duration-ui ease-ui select-none " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface " +
   "disabled:opacity-60 disabled:cursor-not-allowed";
 
 const VARIANTS = {
   primary:
-    "bg-brand text-white shadow-card hover:bg-brand-strong hover:shadow-card-hover focus-visible:ring-brand",
+    "bg-brand text-white hover:bg-brand-strong focus-visible:ring-brand",
   secondary:
     "bg-surface-raised text-slate-800 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 focus-visible:ring-slate-400",
   ghost:
     "bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-300",
   soft:
     "bg-brand-tint text-brand-strong border border-brand-soft hover:bg-brand-soft focus-visible:ring-brand",
-  info:
-    "bg-blue-600 text-white shadow-card hover:bg-blue-700 hover:shadow-card-hover focus-visible:ring-blue-600",
   danger:
-    "bg-danger text-white shadow-card hover:bg-danger-strong hover:shadow-card-hover focus-visible:ring-danger",
+    "bg-danger text-white hover:bg-danger-strong focus-visible:ring-danger",
+  lecturer:
+    "bg-accent-lecturer text-white hover:bg-accent-lecturer-strong focus-visible:ring-accent-lecturer",
+  banner:
+    "bg-lime text-ink hover:bg-white focus-visible:ring-lime focus-visible:ring-offset-hero",
+  bannerGhost:
+    "bg-white/15 text-white hover:bg-white/25 focus-visible:ring-white focus-visible:ring-offset-hero",
+  bannerLecturer:
+    "bg-purple-900 text-white hover:bg-purple-800 focus-visible:ring-purple-900 dark:bg-lime dark:text-ink dark:hover:bg-white",
+  bannerLecturerGhost:
+    "bg-white text-purple-ink hover:bg-white/70 focus-visible:ring-purple-900 dark:bg-white/15 dark:text-white dark:hover:bg-white/25",
 };
 
 // Sizes are tuned so md/lg meet the ~44px touch target on mobile.
 const SIZES = {
-  sm: "text-sm px-3 min-h-[36px]",
-  md: "text-sm px-4 min-h-[44px] sm:min-h-[40px]",
-  lg: "text-base px-5 min-h-[48px] sm:min-h-[44px]",
+  sm: "text-sm px-3.5 min-h-[38px]",
+  md: "text-sm px-5 min-h-[44px] sm:min-h-[42px]",
+  lg: "text-base px-6 min-h-[48px]",
 };
 
 const ICON_SIZES = {

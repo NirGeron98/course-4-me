@@ -19,7 +19,7 @@ export const courseColumns = [
     key: "courseNumber",
     header: "מספר קורס",
     render: (row) => (
-      <span className="inline-block px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-800 rounded-full">
+      <span className="tabular-nums text-slate-800">
         {row.courseNumber}
       </span>
     ),
@@ -29,7 +29,7 @@ export const courseColumns = [
     header: "נק״ז",
     align: "center",
     render: (row) => (
-      <span className="inline-block px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
+      <span className="tabular-nums text-slate-800">
         {row.credits}
       </span>
     ),

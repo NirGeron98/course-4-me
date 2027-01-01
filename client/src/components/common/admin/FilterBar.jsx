@@ -42,7 +42,7 @@ const FilterBar = ({
   return (
     <div
       dir="rtl"
-      className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-card bg-surface-raised border border-slate-200 shadow-card p-3 ${className}`.trim()}
+      className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${className}`.trim()}
     >
       <div className="flex-1 min-w-0 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 min-w-0">

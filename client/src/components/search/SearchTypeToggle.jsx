@@ -1,33 +1,29 @@
 import React from 'react';
-import { BookOpen, User } from 'lucide-react';
+import { BookOpen, GraduationCap } from 'lucide-react';
 
-const SearchTypeToggle = ({ searchType, onSearchTypeChange }) => {
-  return (
-    <div className="flex bg-white/20 rounded-card p-1 max-w-md mx-auto">
+const TYPES = [
+  { value: 'courses', label: 'קורסים', icon: BookOpen },
+  { value: 'lecturers', label: 'מרצים', icon: GraduationCap },
+];
+
+// SearchTypeToggle — segmented control placed on the page banner.
+const SearchTypeToggle = ({ searchType, onSearchTypeChange }) => (
+  <div className="flex w-full max-w-sm gap-1 rounded-card bg-white/15 p-1" role="group" aria-label="סוג חיפוש">
+    {TYPES.map(({ value, label, icon: Icon }) => (
       <button
-        onClick={() => onSearchTypeChange('courses')}
-        className={`flex-1 py-3 px-4 rounded-card font-medium transition-all duration-ui flex items-center justify-center gap-2 ${
-          searchType === 'courses'
-            ? 'bg-white text-blue-600 shadow-card'
-            : 'text-white hover:bg-white/10'
+        key={value}
+        type="button"
+        onClick={() => onSearchTypeChange(value)}
+        aria-pressed={searchType === value}
+        className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-button px-4 font-semibold transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+          searchType === value ? 'bg-lime text-ink' : 'text-white hover:bg-white/10'
         }`}
       >
-        <BookOpen className="w-5 h-5" />
-        קורסים
+        <Icon className="h-5 w-5" aria-hidden="true" />
+        {label}
       </button>
-      <button
-        onClick={() => onSearchTypeChange('lecturers')}
-        className={`flex-1 py-3 px-4 rounded-card font-medium transition-all duration-ui flex items-center justify-center gap-2 ${
-          searchType === 'lecturers'
-            ? 'bg-white text-blue-600 shadow-card'
-            : 'text-white hover:bg-white/10'
-        }`}
-      >
-        <User className="w-5 h-5" />
-        מרצים
-      </button>
-    </div>
-  );
-};
+    ))}
+  </div>
+);
 
 export default SearchTypeToggle;

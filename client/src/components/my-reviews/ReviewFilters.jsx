@@ -13,6 +13,7 @@ import {
   Eye,
   Star
 } from 'lucide-react';
+import Button from '../common/Button';
 import Input from '../common/Input';
 import Select from '../common/Select';
 
@@ -58,9 +59,9 @@ const ReviewFilters = ({
   );
 
   return (
-    <div className="bg-white rounded-card-lg shadow-card p-6 mb-6">
+    <div className="bg-surface-raised rounded-card-lg border border-slate-200 p-4 sm:p-6">
       {/* Main Search and Quick Actions */}
-      <div className="flex flex-col lg:flex-row gap-4 mb-4">
+      <div className="flex flex-col lg:flex-row gap-4">
         {/* Search Bar */}
         <div className="flex-1">
           <Input
@@ -74,9 +75,9 @@ const ReviewFilters = ({
         </div>
 
         {/* Sort Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-slate-600 font-medium whitespace-nowrap">מיין לפי:</span>
+            <span className="hidden whitespace-nowrap text-sm text-muted sm:inline">מיין לפי:</span>
             <Select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
@@ -95,7 +96,7 @@ const ReviewFilters = ({
           <button
             type="button"
             onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
-            className="p-2 border border-slate-300 rounded-card hover:bg-slate-50 transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex h-11 w-11 items-center justify-center rounded-button border border-slate-300 hover:bg-slate-100 transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             title={sortOrder === 'desc' ? 'מיון יורד' : 'מיון עולה'}
             aria-label={sortOrder === 'desc' ? 'מיון יורד' : 'מיון עולה'}
           >
@@ -106,38 +107,27 @@ const ReviewFilters = ({
             )}
           </button>
 
-          <button
-            type="button"
+          <Button
+            variant={showAdvancedFilters ? 'soft' : 'secondary'}
+            leftIcon={Filter}
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             aria-expanded={showAdvancedFilters}
             aria-label="סינון מתקדם"
-            className={`flex items-center gap-2 px-4 py-2 rounded-card border transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-              showAdvancedFilters
-                ? 'bg-brand-tint text-brand-strong border-brand-soft'
-                : 'bg-slate-100 text-slate-700 border-slate-200'
-            }`}
           >
-            <Filter className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">סינון מתקדם</span>
-          </button>
+          </Button>
 
           {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={onClearFilters}
-              aria-label="נקה סינון"
-              className="flex items-center gap-2 px-4 py-2 rounded-card bg-danger-soft text-danger hover:text-danger-strong border border-red-200 transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
+            <Button variant="ghost" leftIcon={X} onClick={onClearFilters} aria-label="נקה סינון">
               <span className="hidden sm:inline">נקה סינון</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Advanced Filters */}
       {showAdvancedFilters && (
-        <div className="border-t border-slate-200 pt-4">
+        <div className="border-t border-slate-200 mt-5 pt-5">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <Select
               label="מרצה"
@@ -280,7 +270,7 @@ const ReviewFilters = ({
                       <button
                         type="button"
                         onClick={() => onFilterChange(key, key === 'isAnonymous' || key === 'reviewType' ? 'all' : '')}
-                        className="ms-1 hover:text-emerald-900 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="ms-1 flex h-6 w-6 items-center justify-center rounded-full hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                         aria-label={`הסר סינון ${FILTER_LABELS[key]}`}
                       >
                         <X className="w-3 h-3" aria-hidden="true" />

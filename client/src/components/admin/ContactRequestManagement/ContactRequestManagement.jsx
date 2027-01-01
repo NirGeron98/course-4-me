@@ -112,11 +112,11 @@ const ContactRequestManagement = ({ onMessage, onError }) => {
   };
 
   return (
-    <div className="p-3 sm:p-6 flex flex-col gap-4">
+    <div className="p-4 sm:p-6 flex flex-col gap-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {STAT_CARDS.map((stat) => (
-          <Card key={stat.key} padding="sm" className={stat.tone}>
-            <p className="text-xs font-medium opacity-80">{stat.label}</p>
+          <Card key={stat.key} padding="sm" className={`!border-transparent ${stat.tone}`}>
+            <p className="text-sm font-medium">{stat.label}</p>
             <p className="text-2xl font-bold mt-1">{counts[stat.key]}</p>
           </Card>
         ))}

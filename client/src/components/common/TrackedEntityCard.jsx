@@ -1,50 +1,40 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, X, Star } from 'lucide-react';
+import { X } from 'lucide-react';
+import RatingBadge from './RatingBadge';
 
-// TrackedEntityCard — shared shell for the tracked-courses / tracked-lecturers
-// grid cards. Renders as a real react-router <Link> so navigation is
-// client-side and keyboard accessible (the old cards were clickable <div>s
-// doing window.location.href). Inner interactive elements (the remove button)
-// stop propagation AND prevent default so they never trigger navigation.
+// TrackedEntityCard — card shell for the tracked courses and tracked lecturers
+// pages. The whole card is a router <Link>; the remove button stops
+// propagation and prevents default so it never triggers navigation.
 // Props:
 //  - to: router destination
-//  - accent: "course" | "lecturer" — picks the token family
-//  - icon: lucide icon component for the header puck
-//  - title: entity display name
-//  - meta: node rendered under the title (chips, lecturer/department lines)
-//  - onRemove: called with no args when the remove button is clicked
-//  - removeLabel: aria-label / title for the remove button
+//  - accent: "course" | "lecturer"
+//  - leading: optional node before the title (lecturer initials)
+//  - eyebrow: small line above the title
+//  - title, meta: entity name and the node under it
+//  - rating, ratingsCount: shown at the bottom of the card
+//  - onRemove / removeLabel: remove button handler and aria-label
 //  - footerNote: small trailing text (e.g. institution name)
-//  - children: card body (rating block, description, etc.)
+//  - children: card body (description, etc.)
 const ACCENTS = {
-  course: {
-    border: 'border-emerald-100',
-    puck: 'bg-gradient-to-br from-brand to-brand-strong',
-    view: 'text-brand hover:text-brand-strong',
-    ring: 'focus-visible:ring-brand',
-  },
-  lecturer: {
-    border: 'border-purple-100',
-    puck: 'bg-gradient-to-br from-accent-lecturer to-accent-lecturer-strong',
-    view: 'text-accent-lecturer hover:text-accent-lecturer-strong',
-    ring: 'focus-visible:ring-accent-lecturer',
-  },
+  course: 'hover:border-brand-line focus-visible:ring-brand',
+  lecturer: 'hover:border-lecturer-line focus-visible:ring-accent-lecturer',
 };
 
 const TrackedEntityCard = ({
   to,
   accent = 'course',
-  icon: Icon,
+  leading,
+  eyebrow,
   title,
   meta,
+  rating,
+  ratingsCount = 0,
   onRemove,
   removeLabel,
   footerNote,
   children,
 }) => {
-  const tokens = ACCENTS[accent] || ACCENTS.course;
-
   const handleRemove = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -54,60 +44,33 @@ const TrackedEntityCard = ({
   return (
     <Link
       to={to}
-      className={`block bg-white rounded-card-lg shadow-card p-6 hover:shadow-card-hover transition-all duration-ui transform hover:-translate-y-1 border ${tokens.border} focus:outline-none focus-visible:ring-2 ${tokens.ring}`}
+      className={`flex h-full flex-col rounded-card-lg border border-slate-200 bg-surface-raised p-5 transition-all duration-ui ease-ui hover:-translate-y-0.5 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 motion-reduce:transform-none ${ACCENTS[accent] || ACCENTS.course}`}
     >
-      {/* Header */}
-      <div className="flex items-start gap-4 mb-4">
-        <div className={`${tokens.puck} rounded-full p-3 shadow-card shrink-0`} aria-hidden="true">
-          <Icon className="w-6 h-6 text-white" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-xl font-bold text-slate-800 mb-1 truncate">{title}</h3>
+      <div className="flex items-start gap-3.5">
+        {leading}
+        <div className="min-w-0 flex-1">
+          {eyebrow && <p className="mb-1 truncate text-sm text-muted">{eyebrow}</p>}
+          <h3 className="line-clamp-2 text-xl font-bold leading-snug text-slate-900">{title}</h3>
           {meta}
         </div>
-
         <button
           type="button"
           onClick={handleRemove}
-          className="text-slate-400 hover:text-danger p-1 rounded-full hover:bg-danger-soft transition-colors duration-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+          className="-ml-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-button text-slate-500 transition-colors duration-ui hover:bg-danger-soft hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
           title={removeLabel}
           aria-label={removeLabel}
         >
-          <X className="w-4 h-4" aria-hidden="true" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {children}
 
-      {/* Footer */}
-      <div className="flex items-center justify-between">
-        <span className={`${tokens.view} font-medium text-sm flex items-center gap-2 transition-colors duration-ui`}>
-          <Eye className="w-4 h-4" aria-hidden="true" />
-          צפה בפרטים
-        </span>
-        {footerNote && <span className="text-xs text-muted">{footerNote}</span>}
+      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+        <RatingBadge rating={rating} count={ratingsCount} size="lg" />
+        {footerNote && <span className="truncate text-sm text-muted">{footerNote}</span>}
       </div>
     </Link>
-  );
-};
-
-// Shared 5-star row for tracked cards. Visually decorative — callers should
-// pair it with visible numeric text or an sr-only alternative.
-export const TrackedCardStars = ({ rating }) => {
-  const fullStars = Math.floor(rating);
-  const hasHalfStar = rating % 1 >= 0.5;
-  const emptyStars = 5 - Math.ceil(rating);
-
-  return (
-    <div className="flex gap-1" aria-hidden="true">
-      {Array.from({ length: fullStars }).map((_, i) => (
-        <Star key={`f-${i}`} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-      ))}
-      {hasHalfStar && <Star className="w-4 h-4 fill-yellow-200 text-yellow-400" />}
-      {Array.from({ length: Math.max(0, emptyStars) }).map((_, i) => (
-        <Star key={`e-${i}`} className="w-4 h-4 text-slate-300" />
-      ))}
-    </div>
   );
 };
 
