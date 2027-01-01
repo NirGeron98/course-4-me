@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { HeartHandshake, Plus, Check, Copy } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { HeartHandshake, Plus, Check, Copy, Scale } from 'lucide-react';
 import { toast } from 'sonner';
 import ExistingReviewModal from '../common/ExistingReviewModal';
 import Button from '../common/Button';
+import { comparisonPath } from '../../utils/courseComparison';
 
-const CourseQuickActions = ({ onShowReviewForm, courseId, reviews, user, onDataChanged }) => {
+const CourseQuickActions = ({ onShowReviewForm, courseId, courseNumber, reviews, user, onDataChanged }) => {
     const [isFollowing, setIsFollowing] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [copySuccess, setCopySuccess] = useState(false);
@@ -207,9 +209,20 @@ const CourseQuickActions = ({ onShowReviewForm, courseId, reviews, user, onDataC
                         כתוב ביקורת
                     </Button>
 
+                    <Button
+                        as={Link}
+                        to={comparisonPath([courseNumber])}
+                        variant="secondary"
+                        leftIcon={Scale}
+                        fullWidth
+                        size="lg"
+                    >
+                        השוואת קורסים
+                    </Button>
+
                     <button 
                         onClick={handleShare}
-                        className={`col-span-2 sm:col-span-1 w-full py-2 sm:py-3 rounded-card transition-all duration-ui flex items-center justify-center gap-2 ${
+                        className={`w-full py-2 sm:py-3 rounded-card transition-all duration-ui flex items-center justify-center gap-2 ${
                             copySuccess 
                                 ? 'bg-green-500 text-white' 
                                 : 'bg-gray-500 hover:bg-gray-600 text-white'

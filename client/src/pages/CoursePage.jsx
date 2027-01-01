@@ -138,6 +138,7 @@ const CoursePage = ({ user }) => {
                         <QuickActions
                             onShowReviewForm={handleShowReviewForm}
                             courseId={course._id}
+                            courseNumber={course.courseNumber}
                             reviews={reviews}
                             user={user}
                             onDataChanged={refreshAllData}
