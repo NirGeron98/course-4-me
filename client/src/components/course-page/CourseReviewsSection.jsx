@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { MessageCircle, Plus, Loader2, Shield } from 'lucide-react';
+import React, { useState } from 'react';
+import { MessageCircle, Plus, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '../../hooks/useApi';
 import ReviewFormModal from './CourseReviewFormModal';
@@ -18,10 +18,7 @@ const RATING_FIELDS = [
     { key: 'recommendation', label: 'המלצה', textClass: 'text-emerald-600' },
 ];
 
-const CourseReviewsSection = ({ courseId, courseTitle, user, onShowReviewForm, onReviewDeleted }) => {
-    const [reviews, setReviews] = useState([]);
-    const [lecturers, setLecturers] = useState([]);
-    const [loading, setLoading] = useState(true);
+const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user, onReviewsChanged }) => {
     const [showReviewForm, setShowReviewForm] = useState(false);
     const [editingReview, setEditingReview] = useState(null);
     const [filterLecturer, setFilterLecturer] = useState('all');
@@ -33,48 +30,6 @@ const CourseReviewsSection = ({ courseId, courseTitle, user, onShowReviewForm, o
     const [reviewToDelete, setReviewToDelete] = useState(null);
 
     const isAdmin = user?.user?.role === 'admin';
-
-    const fetchData = useCallback(async () => {
-        try {
-            let lecturersList = [];
-            try {
-                const courseData = await apiFetch(`/api/courses/${courseId}`, {
-                    token: user.token,
-                });
-                lecturersList = courseData.lecturers || [];
-                setLecturers(lecturersList);
-            } catch {
-                // Course fetch failing only degrades the lecturer filter;
-                // still try to load the reviews themselves.
-            }
-
-            const reviewsData = await apiFetch(`/api/reviews/course/${courseId}`, {
-                token: user.token,
-            });
-
-            const lecturerMap = {};
-            lecturersList.forEach((lecturer) => {
-                lecturerMap[lecturer._id] = lecturer;
-            });
-
-            const enrichedReviews = reviewsData.map((review) => ({
-                ...review,
-                lecturer: typeof review.lecturer === 'string'
-                    ? lecturerMap[review.lecturer] || { name: 'מרצה לא ידוע' }
-                    : review.lecturer
-            }));
-
-            setReviews(enrichedReviews);
-        } catch (error) {
-            console.error('Error fetching data:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [courseId, user.token]);
-
-    useEffect(() => {
-        fetchData();
-    }, [fetchData]);
 
     const checkForExistingReview = () => {
         if (!user?.user) return null;
@@ -150,15 +105,11 @@ const CourseReviewsSection = ({ courseId, courseTitle, user, onShowReviewForm, o
                 token: user.token,
             });
 
-            setReviews(prev => prev.filter(r => r._id !== reviewToDelete._id));
             setShowDeleteModal(false);
             setReviewToDelete(null);
             toast.success('הביקורת נמחקה בהצלחה');
 
-            // Call the callback to refresh all data in parent component
-            if (onReviewDeleted) {
-                onReviewDeleted();
-            }
+            onReviewsChanged();
         } catch (error) {
             toast.error(error.message || 'שגיאה במחיקת הביקורת');
         }
@@ -169,15 +120,11 @@ const CourseReviewsSection = ({ courseId, courseTitle, user, onShowReviewForm, o
         setReviewToDelete(null);
     };
 
-    const handleReviewSubmitted = (newReview) => {
-        fetchData();
+    const handleReviewSubmitted = () => {
         setEditingReview(null);
         setShowReviewForm(false);
 
-        // Call the callback to refresh all data in parent component
-        if (onReviewDeleted) {
-            onReviewDeleted();
-        }
+        onReviewsChanged();
     };
 
     const handleEditReview = (review) => {
@@ -192,17 +139,6 @@ const CourseReviewsSection = ({ courseId, courseTitle, user, onShowReviewForm, o
     const canDeleteReview = (review) => {
         return isAdmin || canEditReview(review);
     };
-
-    if (loading) {
-        return (
-            <div className="bg-white rounded-card-lg shadow-card p-6">
-                <div className="text-center py-8">
-                    <Loader2 className="w-8 h-8 text-brand animate-spin mx-auto mb-4" />
-                    <p className="text-muted">טוען ביקורות...</p>
-                </div>
-            </div>
-        );
-    }
 
     const filteredReviews = getFilteredReviews();
 

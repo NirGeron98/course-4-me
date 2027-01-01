@@ -67,6 +67,8 @@ const courseReviewSchema = new mongoose.Schema(
 courseReviewSchema.index({ course: 1, user: 1 });
 // Performance: aggregation and "reviews by course" queries
 courseReviewSchema.index({ course: 1 });
+// "My reviews" query
+courseReviewSchema.index({ user: 1, createdAt: -1 });
 
 // Pre-save middleware to handle backward compatibility
 courseReviewSchema.pre('save', function(next) {

@@ -4,11 +4,10 @@ import { toast } from 'sonner';
 import ExistingReviewModal from '../common/ExistingReviewModal';
 import Button from '../common/Button';
 
-const CourseQuickActions = ({ onShowReviewForm, courseId, courseName, user, onDataChanged }) => {
+const CourseQuickActions = ({ onShowReviewForm, courseId, reviews, user, onDataChanged }) => {
     const [isFollowing, setIsFollowing] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [copySuccess, setCopySuccess] = useState(false);
-    const [reviews, setReviews] = useState([]);
     const [showExistingReviewModal, setShowExistingReviewModal] = useState(false);
     const [userExistingReview, setUserExistingReview] = useState(null);
 
@@ -33,28 +32,7 @@ const CourseQuickActions = ({ onShowReviewForm, courseId, courseName, user, onDa
             }
         };
 
-        const fetchReviews = async () => {
-            if (!user?.token || !courseId) return;
-
-            try {
-                const reviewsResponse = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/reviews/course/${courseId}`, {
-                    headers: {
-                        'Authorization': `Bearer ${user.token}`,
-                        'Content-Type': 'application/json',
-                    },
-                });
-
-                if (reviewsResponse.ok) {
-                    const reviewsData = await reviewsResponse.json();
-                    setReviews(reviewsData);
-                }
-            } catch (error) {
-                console.error('Error fetching reviews:', error);
-            }
-        };
-
         checkFollowStatus();
-        fetchReviews();
     }, [courseId, user?.token]);
 
     // Check for existing review when user wants to write a new one

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const lecturerReviewController = require("../controllers/lecturerReviewController");
-const { protect } = require("../middleware/authMiddleware");
+const { protect, optionalAuth } = require("../middleware/authMiddleware");
 
 router.get("/test", (req, res) => {
   res.json({
@@ -23,6 +23,7 @@ router.get("/test/:lecturerId", (req, res) => {
 // Public route - get reviews for a specific lecturer (no auth needed for viewing)
 router.get(
   "/lecturer/:lecturerId",
+  optionalAuth,
   lecturerReviewController.getReviewsByLecturer
 );
 

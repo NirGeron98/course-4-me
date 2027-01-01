@@ -1,5 +1,6 @@
 const CourseReview = require("../models/CourseReview");
 const Course = require("../models/Course");
+const { hideAnonymousAuthor } = require("../utils/reviewPrivacy");
 const { clearByPrefix: cacheClearCourses } = require("../utils/listCache");
 
 // Prefix used by courseController for course list cache keys.
@@ -90,18 +91,10 @@ exports.createReview = async (req, res) => {
       .populate("lecturers", "name")
       .lean();
 
-    // Process the returned review to handle anonymity
-    if (reviewObj.isAnonymous === true && reviewObj.user) {
-      reviewObj.user = {
-        _id: reviewObj.user._id,
-        fullName: "משתמש אנונימי",
-      };
-    }
-
     // Invalidate server-side course list cache so fresh ratings are served.
     cacheClearCourses(COURSE_CACHE_PREFIX);
 
-    res.status(201).json(reviewObj);
+    res.status(201).json(hideAnonymousAuthor(reviewObj, req.user._id));
   } catch (err) {
     console.error("Error creating review:", err);
 
@@ -145,12 +138,9 @@ exports.getReviewsByCourse = async (req, res) => {
       .lean();
 
     // Process reviews to handle anonymous ones
-    const processedReviews = reviews.map((review) => {
-      if (review.isAnonymous === true && review.user) {
-        return { ...review, user: { _id: review.user._id, fullName: "משתמש אנונימי" } };
-      }
-      return review;
-    });
+    const processedReviews = reviews.map((review) =>
+      hideAnonymousAuthor(review, req.user._id)
+    );
 
     res.status(200).json(processedReviews);
   } catch (err) {
@@ -163,6 +153,7 @@ exports.getReviewsByCourse = async (req, res) => {
 };
 
 // Get all reviews (for admin panel or general use). Pagination optional for scalability.
+// ?mine=true returns only the signed-in user's reviews.
 exports.getAllReviews = async (req, res) => {
   try {
     const usePagination = req.query.page != null || req.query.limit != null;
@@ -170,7 +161,8 @@ exports.getAllReviews = async (req, res) => {
     const limit = usePagination ? Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50)) : 0;
     const skip = usePagination ? (page - 1) * limit : 0;
 
-    const query = CourseReview.find()
+    const filter = req.query.mine === "true" ? { user: req.user._id } : {};
+    const query = CourseReview.find(filter)
       .populate("user", "fullName _id")
       .populate("course", "title courseNumber")
       .populate("lecturer", "name")
@@ -182,15 +174,12 @@ exports.getAllReviews = async (req, res) => {
 
     const [reviews, total] = await Promise.all([
       query,
-      usePagination ? CourseReview.countDocuments() : Promise.resolve(0),
+      usePagination ? CourseReview.countDocuments(filter) : Promise.resolve(0),
     ]);
 
-    const processedReviews = reviews.map((review) => {
-      if (review.isAnonymous === true && review.user) {
-        return { ...review, user: { _id: review.user._id, fullName: "משתמש אנונימי" } };
-      }
-      return review;
-    });
+    const processedReviews = reviews.map((review) =>
+      hideAnonymousAuthor(review, req.user._id)
+    );
 
     if (usePagination) {
       res.status(200).json({
@@ -261,14 +250,6 @@ exports.updateReview = async (req, res) => {
       .populate("lecturers", "name")
       .lean();
 
-    // Process the updated review to handle anonymity
-    if (reviewObj.isAnonymous === true && reviewObj.user) {
-      reviewObj.user = {
-        _id: reviewObj.user._id,
-        fullName: "משתמש אנונימי",
-      };
-    }
-
     // Recalculate course's average rating based on recommendation
     const allReviews = await CourseReview.find({
       course: existingReview.course,
@@ -285,7 +266,7 @@ exports.updateReview = async (req, res) => {
     // Invalidate course list cache after rating recalculation.
     cacheClearCourses(COURSE_CACHE_PREFIX);
 
-    res.status(200).json(reviewObj);
+    res.status(200).json(hideAnonymousAuthor(reviewObj, req.user._id));
   } catch (err) {
     console.error("Error updating review:", err);
 

@@ -70,35 +70,18 @@ const safeFetch = async (path, { token, signal, attempt = 0 } = {}) => {
   }
 };
 
+// Only data that a page reads from cache after sign-in. The dashboard loads the
+// course and lecturer lists itself, so preloading them would download them twice.
 const buildEndpoints = () => [
   { key: 'trackedCourses', url: `/api/tracked-courses`, auth: true },
   { key: 'trackedLecturers', url: `/api/tracked-lecturers`, auth: true },
-  { key: 'allCourses', url: `/api/courses`, auth: false },
-  { key: 'allLecturers', url: `/api/lecturers`, auth: false },
-  { key: 'courseReviews', url: `/api/reviews`, auth: true },
-  { key: 'lecturerReviews', url: `/api/lecturer-reviews`, auth: true },
   { key: 'contactRequests', url: `/api/contact-requests/my-requests`, auth: true },
 ];
-
-const filterReviewsByUser = (reviews, userId) => {
-  if (!Array.isArray(reviews)) return [];
-  return reviews.filter(
-    (review) =>
-      (typeof review.user === 'string' && review.user === userId) ||
-      (typeof review.user === 'object' &&
-        review.user &&
-        review.user._id === userId)
-  );
-};
 
 export const preloadUserData = async (token, userId) => {
   const userData = {
     trackedCourses: [],
     trackedLecturers: [],
-    reviews: { courseReviews: [], lecturerReviews: [] },
-    stats: { coursesCount: 0, reviewsCount: 0 },
-    allCourses: [],
-    allLecturers: [],
     contactRequests: [],
   };
 
@@ -156,25 +139,7 @@ export const preloadUserData = async (token, userId) => {
 
   userData.trackedCourses = resultMap.trackedCourses || [];
   userData.trackedLecturers = resultMap.trackedLecturers || [];
-  userData.allCourses = resultMap.allCourses || [];
-  userData.allLecturers = resultMap.allLecturers || [];
   userData.contactRequests = resultMap.contactRequests || [];
-
-  const userCourseReviews = filterReviewsByUser(
-    resultMap.courseReviews || [],
-    userId
-  );
-  const userLecturerReviews = filterReviewsByUser(
-    resultMap.lecturerReviews || [],
-    userId
-  );
-  userData.reviews.courseReviews = userCourseReviews;
-  userData.reviews.lecturerReviews = userLecturerReviews;
-
-  userData.stats = {
-    coursesCount: userData.trackedCourses.length,
-    reviewsCount: userCourseReviews.length + userLecturerReviews.length,
-  };
 
   try {
     saveToCache(userData);
@@ -190,20 +155,8 @@ export const preloadUserData = async (token, userId) => {
 
 const saveToCache = (userData) => {
   dashboardCache.saveToCache('tracked_courses', userData.trackedCourses);
-  dashboardCache.saveToCache('all_courses', userData.allCourses);
-  dashboardCache.saveToCache('lecturers', userData.allLecturers);
-  dashboardCache.saveToCache('stats', userData.stats);
 
   const timestamp = Date.now();
-
-  localStorage.setItem(
-    'my_reviews_data',
-    JSON.stringify({
-      courseReviews: userData.reviews.courseReviews,
-      lecturerReviews: userData.reviews.lecturerReviews,
-      timestamp,
-    })
-  );
 
   localStorage.setItem(
     'tracked_courses_data',
@@ -246,16 +199,6 @@ const sendDataLoadedEvents = (userData) => {
       new CustomEvent('trackedLecturersPreloaded', {
         detail: {
           count: userData.trackedLecturers.length,
-          timestamp: Date.now(),
-        },
-      })
-    );
-    window.dispatchEvent(
-      new CustomEvent('reviewsPreloaded', {
-        detail: {
-          count:
-            userData.reviews.courseReviews.length +
-            userData.reviews.lecturerReviews.length,
           timestamp: Date.now(),
         },
       })

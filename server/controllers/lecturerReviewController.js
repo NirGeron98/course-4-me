@@ -1,5 +1,6 @@
 const LecturerReview = require("../models/LecturerReview");
 const Lecturer = require("../models/Lecturer");
+const { hideAnonymousAuthor } = require("../utils/reviewPrivacy");
 const { clearByPrefix: cacheClearLecturers } = require("../utils/listCache");
 
 // Prefix used by lecturerController for lecturer list cache keys.
@@ -108,20 +109,10 @@ exports.getReviewsByLecturer = async (req, res) => {
         5
       ).toFixed(1);
 
-      const reviewObj = {
-        ...review,
-        overallRating: parseFloat(overall),
-      };
-
-      // If the review is anonymous, hide user details
-      if (reviewObj.isAnonymous && reviewObj.user) {
-        reviewObj.user = {
-          _id: reviewObj.user._id,
-          fullName: 'משתמש אנונימי'
-        };
-      }
-
-      return reviewObj;
+      return hideAnonymousAuthor(
+        { ...review, overallRating: parseFloat(overall) },
+        req.user?._id
+      );
     });
 
     res.status(200).json(reviewsWithOverall);
@@ -312,18 +303,10 @@ exports.createLecturerReview = async (req, res) => {
       .populate("lecturer", "name")
       .lean();
 
-    // Process the returned review to handle anonymity
-    if (reviewObj.isAnonymous && reviewObj.user) {
-      reviewObj.user = {
-        _id: reviewObj.user._id, // Keep ID for edit/delete permissions
-        fullName: 'משתמש אנונימי'
-      };
-    }
-
     // Invalidate lecturer list cache so fresh ratings are served.
     cacheClearLecturers(LECTURER_CACHE_PREFIX);
 
-    res.status(201).json(reviewObj);
+    res.status(201).json(hideAnonymousAuthor(reviewObj, req.user._id));
   } catch (err) {
     console.error("=== Error creating lecturer review ===");
     console.error("Error message:", err.message);
@@ -360,6 +343,7 @@ exports.createLecturerReview = async (req, res) => {
 };
 
 // Get all lecturer reviews (for admin panel or general use). Pagination optional for scalability.
+// ?mine=true returns only the signed-in user's reviews.
 exports.getAllLecturerReviews = async (req, res) => {
   try {
     const usePagination = req.query.page != null || req.query.limit != null;
@@ -367,7 +351,8 @@ exports.getAllLecturerReviews = async (req, res) => {
     const limit = usePagination ? Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50)) : 0;
     const skip = usePagination ? (page - 1) * limit : 0;
 
-    const query = LecturerReview.find()
+    const filter = req.query.mine === "true" ? { user: req.user._id } : {};
+    const query = LecturerReview.find(filter)
       .populate("user", "fullName")
       .populate("course", "title courseNumber")
       .populate("lecturer", "name")
@@ -378,15 +363,12 @@ exports.getAllLecturerReviews = async (req, res) => {
 
     const [reviews, total] = await Promise.all([
       query,
-      usePagination ? LecturerReview.countDocuments() : Promise.resolve(0),
+      usePagination ? LecturerReview.countDocuments(filter) : Promise.resolve(0),
     ]);
 
-    const processedReviews = reviews.map((review) => {
-      if (review.isAnonymous && review.user) {
-        return { ...review, user: { _id: review.user._id, fullName: "משתמש אנונימי" } };
-      }
-      return review;
-    });
+    const processedReviews = reviews.map((review) =>
+      hideAnonymousAuthor(review, req.user._id)
+    );
 
     if (usePagination) {
       res.status(200).json({
@@ -489,7 +471,7 @@ exports.updateLecturerReview = async (req, res) => {
     // Invalidate lecturer list cache after rating recalculation.
     cacheClearLecturers(LECTURER_CACHE_PREFIX);
 
-    res.status(200).json(updatedReview);
+    res.status(200).json(hideAnonymousAuthor(updatedReview, req.user._id));
   } catch (err) {
     console.error("Error updating lecturer review:", err);
     res.status(500).json({
