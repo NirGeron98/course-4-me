@@ -4,6 +4,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const passport = require("passport");
 const emailService = require("./services/emailService");
+const { startKeepAlive } = require("./utils/keepAlive");
 
 // Load environment variables
 dotenv.config();
@@ -141,4 +142,5 @@ process.on("SIGINT", async () => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);
+  startKeepAlive();
 });

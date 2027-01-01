@@ -1,6 +1,7 @@
 import React from "react";
 import { BookOpen, Star, MessageCircle, Heart } from "lucide-react";
 import Card from "./Card";
+import ServerWakeNotice from "./ServerWakeNotice";
 
 // AuthLayout — shared shell for Login / Signup / ForgotPassword /
 // ResetPassword. Split-screen on lg: (brand/value panel beside the form),
@@ -44,6 +45,7 @@ const AuthLayout = ({ icon: Icon, title, subtitle, children }) => {
           </div>
 
           <Card variant="raised" padding="lg">
+            <ServerWakeNotice className="mb-6" />
             {children}
           </Card>
         </div>
