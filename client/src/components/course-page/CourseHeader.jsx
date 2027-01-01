@@ -52,10 +52,10 @@ const CourseHeader = ({ course, stats }) => {
         <div className="relative overflow-hidden shadow-card-lg">
             <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800"></div>
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-10">
                 {/* Course Name and Icon - Centered at top */}
-                <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
-                    <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card-lg p-3 sm:p-4 shadow-card shrink-0">
+                <div className="flex items-center justify-center gap-3 sm:gap-4 mb-3 sm:mb-8">
+                    <div className="bg-white/20 backdrop-blur-md border border-white/30 hidden rounded-card-lg p-3 sm:block sm:p-4 shadow-card shrink-0">
                         <BookOpen className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                     </div>
                     <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-tight text-center">
@@ -64,37 +64,37 @@ const CourseHeader = ({ course, stats }) => {
                 </div>
 
                 {/* One centered course-information block keeps every detail visually connected to the title. */}
-                <div className="flex flex-col items-center gap-4 sm:gap-5">
-                    <section className="w-full max-w-4xl rounded-card-lg border border-white/20 bg-white/15 p-3 sm:p-4 shadow-card backdrop-blur-md" aria-label="פרטי הקורס">
+                <div className="flex flex-col items-center gap-3 sm:gap-5">
+                    <section className="w-full max-w-4xl rounded-card-lg border border-white/20 bg-white/15 p-2.5 sm:p-4 shadow-card backdrop-blur-md" aria-label="פרטי הקורס">
                         <dl className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                            <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                            <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-2.5 py-1 sm:px-3 sm:py-2 text-white">
                                 <Hash className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
                                 <div className="text-right leading-tight">
-                                    <dt className="text-[11px] font-medium text-white/65">מספר קורס</dt>
+                                    <dt className="sr-only text-[11px] sm:not-sr-only font-medium text-white/65">מספר קורס</dt>
                                     <dd className="text-sm font-semibold" dir="ltr">{course.courseNumber}</dd>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                            <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-2.5 py-1 sm:px-3 sm:py-2 text-white">
                                 <Award className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
                                 <div className="text-right leading-tight">
-                                    <dt className="text-[11px] font-medium text-white/65">נקודות זכות</dt>
+                                    <dt className="sr-only text-[11px] sm:not-sr-only font-medium text-white/65">נקודות זכות</dt>
                                     <dd className="text-sm font-semibold">{course.credits} נק"ז</dd>
                                 </div>
                             </div>
                             {course.academicInstitution && (
-                                <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                                <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-2.5 py-1 sm:px-3 sm:py-2 text-white">
                                     <Building className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
                                     <div className="text-right leading-tight">
-                                        <dt className="text-[11px] font-medium text-white/65">מוסד לימודים</dt>
+                                        <dt className="sr-only text-[11px] sm:not-sr-only font-medium text-white/65">מוסד לימודים</dt>
                                         <dd className="text-sm font-semibold">{course.academicInstitution}</dd>
                                     </div>
                                 </div>
                             )}
                             {course.department && (
-                                <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-3 py-2 text-white">
+                                <div className="flex items-center gap-2 rounded-card border border-white/20 bg-white/15 px-2.5 py-1 sm:px-3 sm:py-2 text-white">
                                     <BookMarked className="h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
                                     <div className="text-right leading-tight">
-                                        <dt className="text-[11px] font-medium text-white/65">מחלקה</dt>
+                                        <dt className="sr-only text-[11px] sm:not-sr-only font-medium text-white/65">מחלקה</dt>
                                         <dd className="text-sm font-semibold">{course.department}</dd>
                                     </div>
                                 </div>
@@ -102,7 +102,7 @@ const CourseHeader = ({ course, stats }) => {
                         </dl>
 
                         {lecturersToShow.length > 0 && (
-                            <div className="mt-3 flex flex-col items-center gap-2 border-t border-white/20 pt-3 sm:flex-row sm:justify-center">
+                            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 border-t border-white/20 pt-2.5 sm:mt-3 sm:pt-3">
                                 <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
                                     <Users className="h-4 w-4" aria-hidden="true" />
                                     <span>{course.lecturers.length > 1 ? 'מרצים:' : 'מרצה:'}</span>
@@ -112,7 +112,7 @@ const CourseHeader = ({ course, stats }) => {
                                         <Link
                                             key={index}
                                             to={`/lecturer/${getLecturerSlug(lecturer)}`}
-                                            className="rounded-card border border-white/20 bg-white/20 px-3 py-1.5 text-sm font-medium text-white transition-all duration-ui hover:bg-white/30 hover:scale-105"
+                                            className="rounded-card border border-white/20 bg-white/20 px-3 py-1 text-sm font-medium text-white transition-all duration-ui hover:bg-white/30 sm:py-1.5 hover:scale-105"
                                         >
                                             {lecturer.name}
                                         </Link>
@@ -132,12 +132,12 @@ const CourseHeader = ({ course, stats }) => {
 
                     {displayRating !== null && (
                         <div className="w-full sm:w-auto">
-                            <div className="rounded-card border border-white/30 bg-white/20 px-5 py-3 shadow-card backdrop-blur-md">
-                                <div className="text-center">
-                                    <div className="text-2xl font-bold text-white">{displayRating.toFixed(1)}</div>
-                                    <div className="my-1.5 flex justify-center gap-1">{renderStars(displayRating, 'h-4 w-4')}</div>
-                                    <div className="text-sm font-medium text-white/90">ציון ההמלצה מתוך {reviewsCount} ביקורות</div>
-                                    <div className="mt-1 flex items-center justify-center gap-1 text-xs text-white/70">
+                            <div className="rounded-card border border-white/30 bg-white/20 px-4 py-2 shadow-card sm:px-5 sm:py-3 backdrop-blur-md">
+                                <div className="flex items-center justify-center gap-3 sm:block sm:text-center">
+                                    <div className="text-xl sm:text-2xl font-bold text-white">{displayRating.toFixed(1)}</div>
+                                    <div className="flex justify-center gap-1 sm:my-1.5">{renderStars(displayRating, 'h-4 w-4')}</div>
+                                    <div className="text-sm font-medium text-white/90"><span className="hidden sm:inline">ציון ההמלצה מתוך </span>{reviewsCount} ביקורות</div>
+                                    <div className="mt-1 hidden items-center justify-center gap-1 text-xs sm:flex text-white/70">
                                         <ThumbsUp className="h-3 w-3" />
                                         <span>מבוסס על קריטריון ההמלצה בלבד</span>
                                     </div>

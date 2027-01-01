@@ -40,9 +40,9 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
     // Determine grid columns based on number of courses to show
     const getGridCols = (count) => {
         if (count === 1) return 'grid-cols-1 max-w-sm mx-auto';
-        if (count === 2) return 'grid-cols-1 sm:grid-cols-2 max-w-lg mx-auto';
-        if (count === 3) return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-2xl mx-auto';
-        return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 max-w-4xl mx-auto';
+        if (count === 2) return 'grid-cols-2 max-w-lg mx-auto';
+        if (count === 3) return 'grid-cols-2 lg:grid-cols-3 max-w-2xl mx-auto';
+        return 'grid-cols-2 xl:grid-cols-4 max-w-4xl mx-auto';
     };
 
     return (
@@ -50,10 +50,10 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
             {/* Background gradient */}
             <div className="absolute inset-0 bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800"></div>
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-10">
                 {/* Lecturer Name and Icon - Centered at top */}
-                <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
-                    <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card-lg p-3 shadow-card shrink-0">
+                <div className="flex items-center justify-center gap-3 sm:gap-4 mb-3 sm:mb-8">
+                    <div className="hidden sm:block bg-white/20 backdrop-blur-md border border-white/30 rounded-card-lg p-3 shadow-card shrink-0">
                         <User className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                     </div>
                     <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-tight">
@@ -62,25 +62,25 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
                 </div>
 
                 {/* Content below - lecturer details with rating on the side */}
-                <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+                <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 lg:gap-8">
                     {/* Lecturer Details - Centered */}
-                    <div className="flex flex-col items-center text-center flex-1">
+                    <div className="flex w-full flex-col items-center text-center flex-1">
                         {/* Lecturer Meta - Compact Pills */}
-                        <div className="flex flex-wrap gap-2 mb-6 justify-center">
+                        <div className="flex flex-wrap gap-2 mb-3 sm:mb-6 justify-center">
                             {lecturer.department && (
-                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
+                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1 sm:py-1.5 rounded-card flex items-center gap-2 text-xs sm:text-sm font-medium text-white">
                                     <Building className="w-3.5 h-3.5" />
                                     {lecturer.department}
                                 </div>
                             )}
                             {lecturer.email && (
-                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
+                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1 sm:py-1.5 rounded-card flex items-center gap-2 text-xs sm:text-sm font-medium text-white">
                                     <Mail className="w-3.5 h-3.5" />
                                     {lecturer.email}
                                 </div>
                             )}
                             {lecturer.academicInstitution && (
-                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-card flex items-center gap-2 text-sm font-medium text-white">
+                                <div className="bg-white/25 backdrop-blur-sm border border-white/20 px-3 py-1 sm:py-1.5 rounded-card flex items-center gap-2 text-xs sm:text-sm font-medium text-white">
                                     <Building className="w-3.5 h-3.5" />
                                     {lecturer.academicInstitution}
                                 </div>
@@ -89,9 +89,9 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
 
                         {/* Courses Section - Centered */}
                         {coursesToShow.length > 0 && (
-                            <div className="mb-6 w-full">
-                                <div className={`bg-white/15 backdrop-blur-md border border-white/20 rounded-card p-4 shadow-card w-full ${getGridCols(coursesToShow.length)}`}>
-                                    <div className="flex flex-col items-center gap-4">
+                            <div className="w-full sm:mb-6">
+                                <div className={`bg-white/15 backdrop-blur-md border border-white/20 rounded-card p-2.5 sm:p-4 shadow-card w-full ${getGridCols(coursesToShow.length)}`}>
+                                    <div className="flex flex-col items-center gap-2 sm:gap-4">
                                         {/* Courses Label */}
                                         <div className="flex items-center gap-2 text-white font-semibold">
                                             <BookOpen className="w-4 h-4" />
@@ -100,12 +100,12 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
 
                                         {/* Courses Grid - Always centered */}
                                         <div className="flex flex-col gap-3 items-center w-full">
-                                            <div className={`grid gap-3 w-full ${getGridCols(coursesToShow.length)}`}>
+                                            <div className={`grid gap-2 sm:gap-3 w-full ${getGridCols(coursesToShow.length)}`}>
                                                 {coursesToShow.map((course) => (
                                                     <Link
                                                         key={course._id}
                                                         to={`/course/${course.courseNumber}`}
-                                                        className="bg-white/20 backdrop-blur-sm border border-white/20 rounded-card p-3 hover:bg-white/30 hover:scale-105 transition-all duration-ui group cursor-pointer w-full"
+                                                        className="bg-white/20 backdrop-blur-sm border border-white/20 rounded-card p-2 sm:p-3 hover:bg-white/30 hover:scale-105 transition-all duration-ui group cursor-pointer w-full"
                                                     >
                                                         <div className="font-semibold text-white text-sm mb-1 group-hover:text-white/90 text-center">
                                                             {course.title}
@@ -128,7 +128,7 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
                                             {remainingCourses > 0 && (
                                                 <button
                                                     onClick={() => setShowAllCourses(true)}
-                                                    className="bg-purple-500/80 backdrop-blur-md border border-purple-400/50 rounded-card px-4 py-2 shadow-card hover:bg-purple-400/80 hover:scale-105 transition-all cursor-pointer mt-2"
+                                                    className="bg-purple-500/80 backdrop-blur-md border border-purple-400/50 rounded-card px-4 py-1.5 sm:py-2 shadow-card hover:bg-purple-400/80 hover:scale-105 transition-all cursor-pointer sm:mt-2"
                                                 >
                                                     <span className="text-white font-semibold text-sm">
                                                         +{remainingCourses} קורסים נוספים
@@ -145,16 +145,17 @@ const LecturerHeader = ({ lecturer, courses, reviews = [], renderStars }) => {
                     {/* Rating Section - On the left side */}
                     {displayRating && (
                         <div className="flex-shrink-0 order-first lg:order-last">
-                            <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card p-6 shadow-card">
-                                <div className="text-center">
-                                    <div className="text-3xl font-bold text-white mb-3">
+                            <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-card px-4 py-2 lg:p-6 shadow-card">
+                                <div className="flex items-center gap-3 lg:block lg:text-center">
+                                    <div className="text-xl lg:text-3xl font-bold text-white lg:mb-3">
                                         {displayRating.toFixed(1)}
                                     </div>
-                                    <div className="flex justify-center gap-1 mb-3">
+                                    <div className="flex justify-center gap-1 lg:mb-3">
                                         {renderStars(displayRating, 'w-5 h-5')}
                                     </div>
                                     <div className="text-white/90 text-sm font-medium">
-                                        מבוסס על {reviewsCount} ביקורות
+                                        <span className="hidden lg:inline">מבוסס על </span>
+                                        {reviewsCount} ביקורות
                                     </div>
                                 </div>
                             </div>

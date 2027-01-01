@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import EmptyState from '../common/EmptyState';
+import RatingBadge from '../common/RatingBadge';
 
 const CourseCarousel = ({
   courses,
@@ -147,11 +148,14 @@ const CourseCarousel = ({
               </p>
             )}
 
-            {course.credits && (
-              <span className="inline-block bg-blue-200 text-blue-800 text-xs px-2 py-1 rounded-full">
-                {course.credits} נק״ז
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <RatingBadge rating={course.averageRating} count={course.ratingsCount} />
+              {course.credits && (
+                <span className="inline-block bg-blue-200 text-blue-800 text-xs px-2 py-1 rounded-full">
+                  {course.credits} נק״ז
+                </span>
+              )}
+            </div>
           </div>
         ))}
       </div>

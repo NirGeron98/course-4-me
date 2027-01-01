@@ -128,10 +128,10 @@ const LecturerReviewsSection = ({
 
     return (
         <>
-            <div className="bg-white rounded-card-lg shadow-card p-6" dir="rtl">
+            <div className="bg-white rounded-card-lg shadow-card p-4 sm:p-6" dir="rtl">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+                    <h2 className="text-lg sm:text-2xl font-bold text-slate-900 flex items-center gap-2 sm:gap-3">
                         <MessageCircle className="w-6 h-6 text-accent-lecturer" aria-hidden="true" />
                         ביקורות סטודנטים ({reviews.length})
                         {isAdmin && (
@@ -192,7 +192,7 @@ const LecturerReviewsSection = ({
                         onAction={user ? handleWriteReviewClick : undefined}
                     />
                 ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                         {filteredReviews.map((review) => {
                             const overallRating = review.overallRating ||
                                 ((review.clarity + review.responsiveness + review.availability + review.organization + review.knowledge) / 5);

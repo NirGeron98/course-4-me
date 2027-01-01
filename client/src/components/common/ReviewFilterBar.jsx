@@ -14,7 +14,7 @@ const ReviewFilterBar = ({
   sortOptions,
 }) => {
   return (
-    <div className="flex flex-wrap gap-4 mb-6">
+    <div className="flex flex-wrap gap-2 sm:gap-4 mb-4 sm:mb-6">
       <div className="flex items-center gap-2">
         <Filter className="w-4 h-4 text-slate-500" aria-hidden="true" />
         <Select

@@ -351,7 +351,7 @@ const LecturerPage = ({ user }) => {
             }
         >
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-                <div className="lg:col-span-2 space-y-4 sm:space-y-6">
+                <div className="order-3 min-w-0 lg:order-none lg:col-span-2">
                     <LecturerReviewsSection
                         reviews={reviews}
                         courses={courses}
@@ -369,7 +369,7 @@ const LecturerPage = ({ user }) => {
                     />
                 </div>
 
-                <div className="space-y-4 sm:space-y-6">
+                <div className="order-1 min-w-0 space-y-4 sm:space-y-6 lg:order-none">
                     {stats && (
                         <LecturerStatisticsCard stats={stats} renderStars={renderStars} />
                     )}
