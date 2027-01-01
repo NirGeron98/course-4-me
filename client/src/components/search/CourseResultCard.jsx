@@ -1,8 +1,8 @@
 import React from 'react';
-import { BookOpen, Building, Hash, Star, Eye, Users } from 'lucide-react';
+import { BookOpen, Building, Hash, Star, Eye, Users, Scale, Check } from 'lucide-react';
 import Button from '../common/Button';
 
-const CourseResultCard = ({ course, onSelect }) => {
+const CourseResultCard = ({ course, onSelect, isCompared, compareDisabled, onToggleCompare }) => {
   // Safety check for course object
   if (!course) {
     return null;
@@ -155,7 +155,17 @@ const CourseResultCard = ({ course, onSelect }) => {
       </div>
 
       {/* Action Button */}
-      <div className="flex justify-end pt-3 border-t border-gray-100">
+      <div className="flex justify-between gap-2 pt-3 border-t border-gray-100">
+        <Button
+          variant={isCompared ? 'soft' : 'ghost'}
+          size="sm"
+          leftIcon={isCompared ? Check : Scale}
+          aria-pressed={isCompared}
+          disabled={compareDisabled}
+          onClick={onToggleCompare}
+        >
+          {isCompared ? 'בהשוואה' : 'השווה'}
+        </Button>
         <Button onClick={onSelect} leftIcon={Eye} size="sm">
           פרטים מלאים
         </Button>

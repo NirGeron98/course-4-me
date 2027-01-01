@@ -5,6 +5,7 @@ import LecturerResultCard from './LecturerResultCard';
 import EmptyState from '../common/EmptyState';
 import Select from '../common/Select';
 import Button from '../common/Button';
+import { MAX_COMPARED_COURSES } from '../../utils/courseComparison';
 import { SkeletonResultGrid } from '../common/Skeleton';
 
 const PAGE_SIZE = 30;
@@ -18,7 +19,9 @@ const SearchResults = ({
   sortBy,
   onSortChange,
   onCourseSelect,
-  onLecturerSelect
+  onLecturerSelect,
+  comparedCourses,
+  onToggleCompare
 }) => {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -109,6 +112,11 @@ const SearchResults = ({
                 key={item._id}
                 course={item}
                 onSelect={() => onCourseSelect(item)}
+                isCompared={comparedCourses.includes(item)}
+                compareDisabled={
+                  comparedCourses.length >= MAX_COMPARED_COURSES && !comparedCourses.includes(item)
+                }
+                onToggleCompare={() => onToggleCompare(item)}
               />
             ) : (
               <LecturerResultCard

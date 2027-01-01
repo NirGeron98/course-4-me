@@ -8,6 +8,7 @@ import {
 import { Toaster } from "sonner";
 import Navbar from "./components/common/Navbar";
 import LoadingSpinner from "./components/common/LoadingSpinner";
+import ScrollToTop from "./components/common/ScrollToTop";
 import NotFound from "./components/common/NotFound";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -27,6 +28,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const TrackedCourses = lazy(() => import("./pages/TrackedCourses"));
 const TrackedLecturers = lazy(() => import("./pages/TrackedLecturers"));
 const CoursePage = lazy(() => import("./pages/CoursePage"));
+const CompareCourses = lazy(() => import("./pages/CompareCourses"));
 const LecturerPage = lazy(() => import("./pages/LecturerPage"));
 const ProfileManagement = lazy(() => import("./pages/ProfileManagement"));
 const MyReviewsPage = lazy(() => import("./pages/MyReviewsPage"));
@@ -224,6 +226,7 @@ function App() {
   return (
     <CourseDataProvider>
       <Router>
+        <ScrollToTop />
         <div className="App">
           <Toaster
             dir="rtl"
@@ -303,6 +306,10 @@ function App() {
             <Route
               path="/course/:courseNumber"
               element={<ProtectedRoute><CoursePage user={user} /></ProtectedRoute>}
+            />
+            <Route
+              path="/compare"
+              element={<ProtectedRoute><CompareCourses /></ProtectedRoute>}
             />
             <Route
               path="/lecturer/:slug"

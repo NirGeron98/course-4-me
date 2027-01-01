@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import SearchTypeToggle from '../components/search/SearchTypeToggle';
 import SearchFilters from '../components/search/SearchFilters';
+import CompareBar from '../components/search/CompareBar';
 import SearchResults from '../components/search/SearchResults';
 import CourseDetailsModal from '../components/tracked-courses/CourseDetailsModal';
 import PageLayout from '../components/common/PageLayout';
@@ -26,6 +27,7 @@ const AdvancedSearch = () => {
   const [courseFilters, setCourseFilters] = useState(EMPTY_COURSE_FILTERS);
   const [lecturerFilters, setLecturerFilters] = useState(EMPTY_LECTURER_FILTERS);
   const [sortBy, setSortBy] = useState('rating');
+  const [comparedCourses, setComparedCourses] = useState(EMPTY_LIST);
   const [selectedCourse, setSelectedCourse] = useState(null);
 
   const coursesApi = useApi(({ signal }) => apiFetch('/api/courses', { signal }), []);
@@ -80,6 +82,11 @@ const AdvancedSearch = () => {
     else setLecturerFilters(EMPTY_LECTURER_FILTERS);
   };
 
+  const toggleCompare = (course) =>
+    setComparedCourses((prev) =>
+      prev.includes(course) ? prev.filter((c) => c !== course) : [...prev, course]
+    );
+
   const handleCourseSelect = (course) => {
     setSelectedCourse(course);
   };
@@ -130,7 +137,11 @@ const AdvancedSearch = () => {
         onSortChange={setSortBy}
         onCourseSelect={handleCourseSelect}
         onLecturerSelect={handleLecturerSelect}
+        comparedCourses={comparedCourses}
+        onToggleCompare={toggleCompare}
       />
+
+      <CompareBar courses={comparedCourses} onClear={() => setComparedCourses(EMPTY_LIST)} />
 
       {/* Course Details Modal */}
       {selectedCourse && (
