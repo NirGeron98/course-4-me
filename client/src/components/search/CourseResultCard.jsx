@@ -112,7 +112,7 @@ const CourseResultCard = ({ course, onSelect }) => {
                 <span className="text-sm font-medium text-yellow-600">
                   {course.averageRating.toFixed(1)}
                 </span>
-                {course?.ratingsCount && (
+                {course.ratingsCount > 0 && (
                   <span className="text-xs text-gray-500">
                     ({course.ratingsCount} ביקורות)
                   </span>

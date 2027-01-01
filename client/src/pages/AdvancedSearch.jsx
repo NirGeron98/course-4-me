@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../hooks/useApi';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import SearchTypeToggle from '../components/search/SearchTypeToggle';
@@ -8,66 +7,38 @@ import SearchResults from '../components/search/SearchResults';
 import CourseDetailsModal from '../components/tracked-courses/CourseDetailsModal';
 import PageLayout from '../components/common/PageLayout';
 import PageHero from '../components/common/PageHero';
+import { apiFetch, useApi } from '../hooks/useApi';
 import { getLecturerSlug } from '../utils/slugUtils';
+import {
+  EMPTY_COURSE_FILTERS,
+  EMPTY_LECTURER_FILTERS,
+  searchCourses,
+  searchLecturers,
+} from '../utils/searchFilters';
 
-const AdvancedSearch = ({ user }) => {
+const EMPTY_LIST = [];
+
+// The course and lecturer lists are loaded once; every filter change then runs
+// in the browser, so results update while typing.
+const AdvancedSearch = () => {
   const navigate = useNavigate();
   const [searchType, setSearchType] = useState('courses'); // 'courses' or 'lecturers'
-  const [filters, setFilters] = useState({
-    // Common filters
-    searchTerm: '',
-    departments: [], // Array of department names
-    academicInstitution: '',
-
-    // Course-specific filters
-    courseNumber: '',
-    credits: '',
-    minRating: '',
-    maxRating: '',
-    hasReviews: false,
-    lecturer: '',
-
-    // Lecturer-specific filters
-    lecturerName: '',
-    lecturerEmail: '',
-    minLecturerRating: '',
-    maxLecturerRating: '',
-    hasLecturerReviews: false
-  });
-
-  // Store filters for each search type separately
-  const [courseFilters, setCourseFilters] = useState({
-    searchTerm: '',
-    departments: [],
-    academicInstitution: '',
-    courseNumber: '',
-    credits: '',
-    minRating: '',
-    maxRating: '',
-    hasReviews: false,
-    lecturer: ''
-  });
-
-  const [lecturerFilters, setLecturerFilters] = useState({
-    searchTerm: '',
-    departments: [],
-    academicInstitution: '',
-    lecturerEmail: '',
-    minLecturerRating: '',
-    maxLecturerRating: '',
-    hasLecturerReviews: false
-  });
-
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [courseFilters, setCourseFilters] = useState(EMPTY_COURSE_FILTERS);
+  const [lecturerFilters, setLecturerFilters] = useState(EMPTY_LECTURER_FILTERS);
+  const [sortBy, setSortBy] = useState('rating');
   const [selectedCourse, setSelectedCourse] = useState(null);
-  const [departments, setDepartments] = useState([]);
-  const [lecturers, setLecturers] = useState([]);
-  const [institutions, setInstitutions] = useState([]);
-  const [hasSearched, setHasSearched] = useState(false);
-  const [filtersLoading, setFiltersLoading] = useState(true);
 
-  // Set page title
+  const coursesApi = useApi(({ signal }) => apiFetch('/api/courses', { signal }), []);
+  const lecturersApi = useApi(({ signal }) => apiFetch('/api/lecturers', { signal }), []);
+  const departmentsApi = useApi(({ signal }) => apiFetch('/api/departments', { signal }), []);
+
+  const courses = coursesApi.data || EMPTY_LIST;
+  const lecturers = lecturersApi.data || EMPTY_LIST;
+
+  const isCourses = searchType === 'courses';
+  const filters = isCourses ? courseFilters : lecturerFilters;
+  const activeApi = isCourses ? coursesApi : lecturersApi;
+
   useEffect(() => {
     document.title = 'חיפוש מתקדם - Course4Me';
 
@@ -76,312 +47,37 @@ const AdvancedSearch = ({ user }) => {
     };
   }, []);
 
-  // Fetch filter options on component mount
-  useEffect(() => {
-    const fetchFilterOptions = async () => {
-      setFiltersLoading(true);
-      try {
-        // Try to load from cache first
-        const cachedDepartments = localStorage.getItem('advanced_search_departments');
-        const cachedLecturers = localStorage.getItem('advanced_search_lecturers');
-        const cachedInstitutions = localStorage.getItem('advanced_search_institutions');
+  const departments = useMemo(
+    () => (departmentsApi.data || EMPTY_LIST).map((dept) => dept.name).sort(),
+    [departmentsApi.data]
+  );
+  const institutions = useMemo(
+    () =>
+      [...new Set([...courses, ...lecturers].map((item) => item.academicInstitution))]
+        .filter(Boolean)
+        .sort(),
+    [courses, lecturers]
+  );
 
-        if (cachedDepartments && cachedLecturers && cachedInstitutions) {
-          try {
-            const departmentsData = JSON.parse(cachedDepartments);
-            const lecturersData = JSON.parse(cachedLecturers);
-            const institutionsData = JSON.parse(cachedInstitutions);
-
-            // Check if cache is still valid (less than 30 minutes old)
-            const now = Date.now();
-            const cacheAge = 30 * 60 * 1000; // 30 minutes
-
-            if (now - departmentsData.timestamp < cacheAge) {
-              setDepartments(departmentsData.data);
-              setLecturers(lecturersData.data);
-              setInstitutions(institutionsData.data);
-              setFiltersLoading(false);
-
-              // Optionally fetch fresh data in background
-              setTimeout(() => fetchFreshFilterData(), 100);
-              return;
-            }
-          } catch (error) {
-            // Corrupt cache entry — fall through to a fresh fetch.
-          }
-        }
-
-        // No valid cache, fetch fresh data
-        await fetchFreshFilterData();
-
-      } catch (error) {
-        console.error('Error fetching filter options:', error);
-        setFiltersLoading(false);
-      }
-    };
-
-    const fetchFreshFilterData = async () => {
-      try {
-        // Fetch departments from the separate departments model instead of extracting from courses/lecturers
-        const [departmentsData, lecturersData, coursesData] = await Promise.all([
-          apiFetch(`/api/departments`),
-          apiFetch(`/api/lecturers`),
-          apiFetch(`/api/courses`)
-        ]);
-
-        // Extract department names from the departments model
-        const allDepts = departmentsData.map(dept => dept.name).sort();
-
-        // Extract unique institutions from both courses and lecturers
-        const courseInsts = coursesData.map(course => course.academicInstitution).filter(Boolean);
-        const lecturerInsts = lecturersData.map(lecturer => lecturer.academicInstitution).filter(Boolean);
-        const allInsts = [...new Set([...courseInsts, ...lecturerInsts])].sort();
-
-        setDepartments(allDepts);
-        setLecturers(lecturersData);
-        setInstitutions(allInsts);
-
-        // Save to cache
-        const timestamp = Date.now();
-        localStorage.setItem('advanced_search_departments', JSON.stringify({ data: allDepts, timestamp }));
-        localStorage.setItem('advanced_search_lecturers', JSON.stringify({ data: lecturersData, timestamp }));
-        localStorage.setItem('advanced_search_institutions', JSON.stringify({ data: allInsts, timestamp }));
-
-        setFiltersLoading(false);
-      } catch (error) {
-        console.error('Error fetching fresh filter data:', error);
-        setFiltersLoading(false);
-      }
-    };
-
-    fetchFilterOptions();
-  }, []);
-
-  // Update filters when search type changes (not on every filter edit)
-  useEffect(() => {
-    if (searchType === 'courses') {
-      setFilters(courseFilters);
-    } else {
-      setFilters(lecturerFilters);
-    }
-    setResults([]);
-    setHasSearched(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchType]);
+  // Deferred so typing stays smooth while a long result list re-renders.
+  const deferredCourseFilters = useDeferredValue(courseFilters);
+  const deferredLecturerFilters = useDeferredValue(lecturerFilters);
+  const results = useMemo(
+    () =>
+      isCourses
+        ? searchCourses(courses, deferredCourseFilters, sortBy)
+        : searchLecturers(lecturers, deferredLecturerFilters, sortBy),
+    [isCourses, courses, lecturers, deferredCourseFilters, deferredLecturerFilters, sortBy]
+  );
 
   const handleFilterChange = (key, value) => {
-    const newFilters = {
-      ...filters,
-      [key]: value
-    };
-
-    setFilters(newFilters);
-
-    // Update the appropriate filter store
-    if (searchType === 'courses') {
-      setCourseFilters(newFilters);
-    } else {
-      setLecturerFilters(newFilters);
-    }
+    const setActiveFilters = isCourses ? setCourseFilters : setLecturerFilters;
+    setActiveFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const clearFilters = () => {
-    const clearedFilters = searchType === 'courses' ? {
-      searchTerm: '',
-      departments: [],
-      academicInstitution: '',
-      courseNumber: '',
-      credits: '',
-      minRating: '',
-      maxRating: '',
-      hasReviews: false,
-      lecturer: ''
-    } : {
-      searchTerm: '',
-      departments: [],
-      academicInstitution: '',
-      lecturerEmail: '',
-      minLecturerRating: '',
-      maxLecturerRating: '',
-      hasLecturerReviews: false
-    };
-
-    setFilters(clearedFilters);
-
-    if (searchType === 'courses') {
-      setCourseFilters(clearedFilters);
-    } else {
-      setLecturerFilters(clearedFilters);
-    }
-
-    setResults([]);
-    setHasSearched(false);
-  };
-
-  const performSearch = async () => {
-    setLoading(true);
-    setHasSearched(true);
-
-    try {
-      if (searchType === 'courses') {
-        const data = await apiFetch(`/api/courses`);
-        let filteredResults = data;
-
-        // Apply search term filter
-        if (filters.searchTerm) {
-          const term = filters.searchTerm.toLowerCase();
-          filteredResults = filteredResults.filter(course =>
-            course.title?.toLowerCase().includes(term) ||
-            course.name?.toLowerCase().includes(term) ||
-            course.description?.toLowerCase().includes(term)
-          );
-        }
-
-        // Apply departments filter - check if course has any of the selected departments
-        if (filters.departments && filters.departments.length > 0) {
-          filteredResults = filteredResults.filter(course => {
-            if (!course.department) return false;
-
-            // Handle both old format (comma-separated string) and new format (array)
-            let courseDepartments = [];
-            if (Array.isArray(course.department)) {
-              courseDepartments = course.department;
-            } else if (typeof course.department === 'string') {
-              // Split by comma for backward compatibility
-              courseDepartments = course.department.split(',').map(d => d.trim());
-            }
-
-            // Check if any selected department matches course departments
-            return filters.departments.some(selectedDept =>
-              courseDepartments.includes(selectedDept)
-            );
-          });
-        }
-
-        // Apply academic institution filter
-        if (filters.academicInstitution) {
-          filteredResults = filteredResults.filter(course =>
-            course.academicInstitution === filters.academicInstitution
-          );
-        }
-
-        // Apply course number filter
-        if (filters.courseNumber) {
-          filteredResults = filteredResults.filter(course =>
-            course.courseNumber?.toLowerCase().includes(filters.courseNumber.toLowerCase()) ||
-            course.code?.toLowerCase().includes(filters.courseNumber.toLowerCase())
-          );
-        }
-
-        // Apply credits filter
-        if (filters.credits) {
-          filteredResults = filteredResults.filter(course =>
-            course.credits?.toString() === filters.credits
-          );
-        }
-
-        // Apply lecturer filter
-        if (filters.lecturer) {
-          filteredResults = filteredResults.filter(course => {
-            if (!course.lecturers || !Array.isArray(course.lecturers)) return false;
-            return course.lecturers.some(lec =>
-              lec._id === filters.lecturer || lec === filters.lecturer
-            );
-          });
-        }
-
-        // Apply rating range filter
-        if (filters.minRating || filters.maxRating) {
-          filteredResults = filteredResults.filter(course => {
-            const rating = course.averageRating || 0;
-            const min = filters.minRating ? parseFloat(filters.minRating) : 0;
-            const max = filters.maxRating ? parseFloat(filters.maxRating) : 5;
-            return rating >= min && rating <= max;
-          });
-        }
-
-        // Apply has reviews filter
-        if (filters.hasReviews) {
-          filteredResults = filteredResults.filter(course =>
-            course.ratingsCount > 0 || course.reviewsCount > 0
-          );
-        }
-
-        setResults(filteredResults);
-      } else {
-        // Lecturers search
-        const data = await apiFetch(`/api/lecturers`);
-        let filteredResults = data;
-
-        // Apply search term filter for lecturers
-        if (filters.searchTerm || filters.lecturerName) {
-          const term = (filters.searchTerm || filters.lecturerName).toLowerCase();
-          filteredResults = filteredResults.filter(lecturer =>
-            lecturer.name?.toLowerCase().includes(term) ||
-            lecturer.bio?.toLowerCase().includes(term)
-          );
-        }
-
-        // Apply departments filter for lecturers
-        if (filters.departments && filters.departments.length > 0) {
-          filteredResults = filteredResults.filter(lecturer => {
-            if (!lecturer.department) return false;
-
-            // Handle both old format (comma-separated string) and new format (array)
-            let lecturerDepartments = [];
-            if (Array.isArray(lecturer.department)) {
-              lecturerDepartments = lecturer.department;
-            } else if (typeof lecturer.department === 'string') {
-              // Split by comma for backward compatibility
-              lecturerDepartments = lecturer.department.split(',').map(d => d.trim());
-            }
-
-            // Check if any selected department matches lecturer departments
-            return filters.departments.some(selectedDept =>
-              lecturerDepartments.includes(selectedDept)
-            );
-          });
-        }
-
-        // Apply academic institution filter for lecturers
-        if (filters.academicInstitution) {
-          filteredResults = filteredResults.filter(lecturer =>
-            lecturer.academicInstitution === filters.academicInstitution
-          );
-        }
-
-        // Apply lecturer email filter
-        if (filters.lecturerEmail) {
-          filteredResults = filteredResults.filter(lecturer =>
-            lecturer.email?.toLowerCase().includes(filters.lecturerEmail.toLowerCase())
-          );
-        }
-
-        // Apply lecturer rating range filter
-        if (filters.minLecturerRating || filters.maxLecturerRating) {
-          filteredResults = filteredResults.filter(lecturer => {
-            const rating = lecturer.averageRating || 0;
-            const min = filters.minLecturerRating ? parseFloat(filters.minLecturerRating) : 0;
-            const max = filters.maxLecturerRating ? parseFloat(filters.maxLecturerRating) : 5;
-            return rating >= min && rating <= max;
-          });
-        }
-
-        // Apply has reviews filter for lecturers
-        if (filters.hasLecturerReviews) {
-          filteredResults = filteredResults.filter(lecturer =>
-            lecturer.ratingsCount > 0 || lecturer.reviewsCount > 0
-          );
-        }
-
-        setResults(filteredResults);
-      }
-    } catch (error) {
-      console.error('Search error:', error);
-      setResults([]);
-    } finally {
-      setLoading(false);
-    }
+    if (isCourses) setCourseFilters(EMPTY_COURSE_FILTERS);
+    else setLecturerFilters(EMPTY_LECTURER_FILTERS);
   };
 
   const handleCourseSelect = (course) => {
@@ -390,11 +86,6 @@ const AdvancedSearch = ({ user }) => {
 
   const handleLecturerSelect = (lecturer) => {
     navigate(`/lecturer/${getLecturerSlug(lecturer)}`);
-  };
-
-  const handleSearchTypeChange = (newType) => {
-    setSearchType(newType);
-    // Filters will be automatically updated by the useEffect
   };
 
   return (
@@ -411,45 +102,32 @@ const AdvancedSearch = ({ user }) => {
           <div className="flex justify-center">
             <SearchTypeToggle
               searchType={searchType}
-              onSearchTypeChange={handleSearchTypeChange}
+              onSearchTypeChange={setSearchType}
             />
           </div>
         </PageHero>
       }
     >
       {/* Filters Section */}
-      {filtersLoading ? (
-        <div className="bg-white rounded-card-lg shadow-card border border-gray-100 p-4 sm:p-6" role="status">
-          <p className="sr-only">טוען פילטרי חיפוש...</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-hidden="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="space-y-2">
-                <div className="h-3 w-24 rounded bg-gray-200 animate-pulse" />
-                <div className="h-12 w-full rounded-card bg-gray-200 animate-pulse" />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <SearchFilters
-          searchType={searchType}
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onClearFilters={clearFilters}
-          onSearch={performSearch}
-          loading={loading}
-          departments={departments}
-          institutions={institutions}
-          lecturers={lecturers}
-        />
-      )}
+      <SearchFilters
+        searchType={searchType}
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onClearFilters={clearFilters}
+        departments={departments}
+        institutions={institutions}
+        lecturers={lecturers}
+      />
 
       {/* Results Section */}
       <SearchResults
         searchType={searchType}
         results={results}
-        loading={loading}
-        hasSearched={hasSearched}
+        loading={activeApi.loading}
+        error={activeApi.error}
+        onRetry={activeApi.refetch}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
         onCourseSelect={handleCourseSelect}
         onLecturerSelect={handleLecturerSelect}
       />
