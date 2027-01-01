@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Mail } from 'lucide-react';
-import Banner, { BannerScore } from '../common/Banner';
+import Banner, { BannerNoScore, BannerScore } from '../common/Banner';
 import Initials from '../common/Initials';
 
 // `actions` is rendered under the name (follow, review, share).
@@ -54,12 +54,14 @@ const LecturerHeader = ({ lecturer, reviews = [], actions }) => {
                     </div>
                 </div>
 
-                {displayRating && (
+                {displayRating ? (
                     <BannerScore
                         rating={displayRating}
                         caption={`דירוג כללי, לפי ${reviewsCount} ביקורות`}
                         tone="lecturer"
                     />
+                ) : (
+                    <BannerNoScore caption="הביקורת הראשונה תקבע את הציון" />
                 )}
             </div>
         </Banner>

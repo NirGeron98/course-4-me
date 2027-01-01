@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getLecturerSlug } from '../../utils/slugUtils';
-import Banner, { BannerScore } from '../common/Banner';
+import Banner, { BannerNoScore, BannerScore } from '../common/Banner';
 import Initials from '../common/Initials';
 import Modal from '../common/Modal';
 
@@ -57,8 +57,10 @@ const CourseHeader = ({ course, stats, actions }) => {
                         <div className="mt-6">{actions}</div>
                     </div>
 
-                    {rating !== null && (
+                    {rating !== null ? (
                         <BannerScore rating={rating} caption={`המלצה, לפי ${reviewsCount} ביקורות`} />
+                    ) : (
+                        <BannerNoScore caption="הביקורת הראשונה תקבע את הציון" />
                     )}
                 </div>
             </Banner>

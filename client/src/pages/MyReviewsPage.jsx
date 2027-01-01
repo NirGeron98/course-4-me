@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import ReviewFilters from "../components/my-reviews/ReviewFilters";
@@ -7,6 +8,8 @@ import ReviewEditModal from "../components/my-reviews/ReviewEditModal";
 import DeleteConfirmationModal from "../components/common/DeleteConfirmationModal";
 import { SkeletonReviewList } from "../components/common/Skeleton";
 import Alert from "../components/common/Alert";
+import EmptyState from "../components/common/EmptyState";
+import RelatedSection from "../components/common/RelatedSection";
 import PageLayout from "../components/common/PageLayout";
 import PageHero from "../components/common/PageHero";
 import { useMyReviews } from "../hooks/useMyReviews";
@@ -42,6 +45,7 @@ const resolveReviewRating = (review) => {
 };
 
 const MyReviewsPage = ({ user }) => {
+  const navigate = useNavigate();
   const userId = user?.user?._id || null;
 
   const {
@@ -228,6 +232,17 @@ const MyReviewsPage = ({ user }) => {
             <p className="sr-only">טוען ביקורות...</p>
             <SkeletonReviewList count={4} />
           </div>
+        ) : reviews.length === 0 && !error ? (
+          <>
+            <EmptyState
+              icon={MessageCircle}
+              title="עוד לא כתבתם ביקורות"
+              description="ביקורת קצרה על קורס שלמדתם עוזרת לסטודנטים הבאים לבחור"
+              actionLabel="מצאו קורס לדרג"
+              onAction={() => navigate("/search")}
+            />
+            <RelatedSection type="course" title="קורסים שכדאי להכיר" />
+          </>
         ) : (
           <>
             <ReviewFilters

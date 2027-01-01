@@ -18,6 +18,31 @@ const Banner = ({ tone = "course", width = "max-w-7xl", className = "", children
   </div>
 );
 
+const STAR_PATH = "m12 2.5 2.9 6.2 6.7.8-5 4.6 1.3 6.7-5.9-3.3-5.9 3.3 1.3-6.7-5-4.6 6.7-.8z";
+
+// Takes the place of BannerScore before the first review.
+export const BannerNoScore = ({ caption }) => (
+  <div className="shrink-0">
+    <div className="flex gap-1.5" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <svg
+          key={star}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+          className="h-9 w-9 opacity-60 sm:h-11 sm:w-11"
+        >
+          <path d={STAR_PATH} />
+        </svg>
+      ))}
+    </div>
+    <p className="mt-3 text-2xl font-bold">טרם דורג</p>
+    <p className="text-sm sm:text-base">{caption}</p>
+  </div>
+);
+
 // The oversized rating shown at the end of a course or lecturer banner.
 export const BannerScore = ({ rating, caption, tone = "course" }) => (
   <div className="shrink-0">
@@ -31,7 +56,7 @@ export const BannerScore = ({ rating, caption, tone = "course" }) => (
         aria-hidden="true"
         className={`h-8 w-8 sm:h-10 sm:w-10 ${tone === "lecturer" ? "text-accent-lecturer" : "text-lime"}`}
       >
-        <path d="m12 2.5 2.9 6.2 6.7.8-5 4.6 1.3 6.7-5.9-3.3-5.9 3.3 1.3-6.7-5-4.6 6.7-.8z" />
+        <path d={STAR_PATH} />
       </svg>
     </div>
     <p className="mt-3 text-sm font-medium sm:text-base">{caption}</p>

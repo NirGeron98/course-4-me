@@ -65,14 +65,14 @@ const ReviewCard = ({
         </div>
       </div>
 
-      {review.comment && (
-        <p className="mt-3 max-w-[75ch] whitespace-pre-line break-words leading-relaxed text-slate-800">
-          {review.comment}
-        </p>
-      )}
+      <p
+        className={`mt-3 max-w-[75ch] whitespace-pre-line break-words leading-relaxed ${review.comment ? 'text-slate-800' : 'text-muted'}`}
+      >
+        {review.comment || 'דירוג ללא הערה כתובה'}
+      </p>
 
       {ratings.length > 0 && (
-        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-slate-200 pt-3 text-sm">
+        <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-slate-200 pt-3 text-sm sm:justify-between">
           {ratings.map(({ label, value }) => (
             <div key={label} className="flex items-baseline gap-1.5">
               <dt className="text-muted">{label}</dt>

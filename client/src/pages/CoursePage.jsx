@@ -11,6 +11,7 @@ import CourseReviewsSection from '../components/course-page/CourseReviewsSection
 import CourseStatisticsCard from '../components/course-page/CourseStatisticsCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
+import RelatedSection from '../components/common/RelatedSection';
 import PageLayout from '../components/common/PageLayout';
 
 const CoursePage = ({ user }) => {
@@ -125,20 +126,17 @@ const CoursePage = ({ user }) => {
                 />
             }
         >
-            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
-                <CourseStatisticsCard stats={reviewStats} />
-                <div className="min-w-0 space-y-8">
-                    <CourseDescription course={course} />
-                    <CourseReviewsSection
-                        courseId={course._id}
-                        reviews={reviews}
-                        lecturers={course.lecturers || []}
-                        courseTitle={course.title}
-                        user={user}
-                        onReviewsChanged={refreshAllData}
-                    />
-                </div>
-            </div>
+            <CourseStatisticsCard stats={reviewStats} />
+            <CourseDescription course={course} />
+            <CourseReviewsSection
+                courseId={course._id}
+                reviews={reviews}
+                lecturers={course.lecturers || []}
+                courseTitle={course.title}
+                user={user}
+                onReviewsChanged={refreshAllData}
+            />
+            <RelatedSection type="course" item={course} />
 
             {showReviewForm && (
                 <CourseReviewFormModal

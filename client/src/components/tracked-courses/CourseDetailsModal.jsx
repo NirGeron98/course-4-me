@@ -1,28 +1,18 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { getLecturerSlug } from "../../utils/slugUtils";
 import Modal, { ModalFooter } from "../common/Modal";
 import Button from "../common/Button";
-import RatingBadge from "../common/RatingBadge";
+import Initials from "../common/Initials";
+import { PreviewFacts, PreviewScore, PreviewSection } from "../common/PreviewParts";
+
+const LECTURER_CLASS =
+  "flex items-center gap-2.5 rounded-button bg-accent-lecturer-tint py-1.5 pl-3.5 pr-1.5 font-medium text-slate-900";
 
 const CourseDetailsModal = ({ course, onClose }) => {
   const navigate = useNavigate();
   if (!course) return null;
-
-  // Helper function to get lecturer name
-  const getLecturerName = (lecturer) => {
-    if (!lecturer) return null;
-    if (typeof lecturer === 'string') return lecturer;
-    if (typeof lecturer === 'object') return lecturer.name;
-    return null;
-  };
-
-  // Helper function to get multiple lecturers if array
-  const getAllLecturers = (lecturers) => {
-    if (!lecturers) return [];
-    if (Array.isArray(lecturers)) return lecturers;
-    return [lecturers];
-  };
 
   // Navigate to course page
   const handleGoToCourse = () => {
@@ -30,50 +20,68 @@ const CourseDetailsModal = ({ course, onClose }) => {
     onClose(); // Close modal after navigation
   };
 
-  const allLecturers = getAllLecturers(course.lecturer || course.lecturers);
-  const description = course.description || course.summary || "";
+  const lecturers = [course.lecturer || course.lecturers || []]
+    .flat()
+    .map((lecturer) => (typeof lecturer === "string" ? { name: lecturer } : lecturer))
+    .filter((lecturer) => lecturer?.name);
   // Course descriptions commonly contain blank spacer lines. Collapse them so
   // the same information takes only the space it needs in the compact modal.
-  const formattedDescription = description.replace(/\s*\n\s*\n+\s*/g, "\n").trim();
-
-  const facts = [
-    course.department,
-    course.courseNumber || course.code,
-    course.credits && `${course.credits} נק"ז`,
-    course.academicInstitution || course.university,
-  ].filter(Boolean);
-  const lecturerNames = allLecturers.map(getLecturerName).filter(Boolean);
+  const description = (course.description || course.summary || "").replace(/\s*\n\s*\n+\s*/g, "\n").trim();
 
   return (
     <Modal
       isOpen
       onClose={onClose}
+      tone="course"
       title={course.title || course.name || "שם הקורס"}
-      description={facts.join(" · ")}
+      description={course.department}
+      headerExtra={<PreviewScore rating={course.averageRating} count={course.ratingsCount} />}
       size="lg"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {lecturerNames.length > 0 && (
-          <p className="min-w-0 text-slate-800">
-            <span className="font-bold text-slate-900">{lecturerNames.length > 1 ? "מלמדים: " : "מרצה: "}</span>
-            {lecturerNames.join(", ")}
-          </p>
-        )}
-        <RatingBadge rating={course.averageRating} count={course.ratingsCount} size="lg" />
-      </div>
+      <PreviewFacts
+        items={[
+          { label: "מספר קורס", value: course.courseNumber || course.code },
+          { label: "נקודות זכות", value: course.credits },
+          { label: "מוסד", value: course.academicInstitution || course.university },
+        ]}
+      />
 
-      {course.prerequisites && (
-        <p className="mt-4 text-slate-800">
-          <span className="font-bold text-slate-900">דרישות קדם: </span>
-          {course.prerequisites}
-        </p>
+      {lecturers.length > 0 && (
+        <PreviewSection title={lecturers.length > 1 ? "מי מלמד" : "מרצה"}>
+          <ul className="flex flex-wrap gap-2">
+            {lecturers.map((lecturer) => (
+              <li key={lecturer._id || lecturer.name}>
+                {lecturer._id ? (
+                  <Link
+                    to={`/lecturer/${getLecturerSlug(lecturer)}`}
+                    onClick={onClose}
+                    className={`${LECTURER_CLASS} transition-colors duration-ui hover:bg-accent-lecturer-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-lecturer`}
+                  >
+                    <Initials name={lecturer.name} size="sm" solid />
+                    {lecturer.name}
+                  </Link>
+                ) : (
+                  <span className={LECTURER_CLASS}>
+                    <Initials name={lecturer.name} size="sm" solid />
+                    {lecturer.name}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </PreviewSection>
       )}
 
-      {formattedDescription && (
-        <div className="mt-5">
-          <h3 className="mb-1.5 font-bold text-slate-900">על הקורס</h3>
-          <p className="whitespace-pre-line leading-relaxed text-slate-700">{formattedDescription}</p>
-        </div>
+      {description && (
+        <PreviewSection title="על הקורס">
+          <p className="whitespace-pre-line leading-relaxed text-slate-700">{description}</p>
+        </PreviewSection>
+      )}
+
+      {course.prerequisites && (
+        <PreviewSection title="דרישות קדם">
+          <p className="text-slate-700">{course.prerequisites}</p>
+        </PreviewSection>
       )}
 
       <ModalFooter className="-mx-4 -mb-4 mt-6 sm:-mx-6 sm:-mb-5">
@@ -81,7 +89,7 @@ const CourseDetailsModal = ({ course, onClose }) => {
           סגור
         </Button>
         <Button size="lg" onClick={handleGoToCourse} rightIcon={ArrowLeft}>
-          מעבר לדף הקורס
+          {course.ratingsCount > 0 ? "לכל הביקורות" : "לעמוד הקורס"}
         </Button>
       </ModalFooter>
     </Modal>

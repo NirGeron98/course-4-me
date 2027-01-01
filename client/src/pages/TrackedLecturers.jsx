@@ -4,6 +4,7 @@ import { Plus, Users } from "lucide-react";
 import AddLecturerPopup from "../components/tracked-lecturers/AddLecturerPopup";
 import TrackedLecturerCard from "../components/tracked-lecturers/TrackedLecturerCard";
 import { SkeletonCardGrid } from '../components/common/Skeleton';
+import RelatedSection from "../components/common/RelatedSection";
 import PageLayout from '../components/common/PageLayout';
 import PageHero from '../components/common/PageHero';
 import EmptyState from '../components/common/EmptyState';
@@ -300,14 +301,15 @@ const TrackedLecturers = () => {
           <>
             {/* Empty state - shown when no lecturers or all lecturers are null */}
             {trackedLecturers.length === 0 || trackedLecturers.every(({ lecturer }) => !lecturer) ? (
+              <>
               <EmptyState
                 icon={Users}
                 title="עדיין לא עוקבים אחר מרצים"
                 description="התחילו לעקוב אחר המרצים שמעניינים אתכם כדי לקבל גישה מהירה לביקורות ודירוגים"
-                actionLabel="הוסיפו את המרצה הראשון"
-                onAction={openPopup}
-                className="py-16"
+                tone="lecturer"
               />
+              <RelatedSection type="lecturer" title="מרצים שכדאי להכיר" />
+              </>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {trackedLecturers

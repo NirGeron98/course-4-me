@@ -131,18 +131,13 @@ const LecturerReviewsSection = ({
         <>
             <section dir="rtl">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+                <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
                     <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-slate-900 sm:text-2xl">
                         ביקורות סטודנטים ({reviews.length})
-                        {isAdmin && (
-                            <span className="text-xs bg-danger-soft text-danger px-2 py-1 rounded-full flex items-center gap-1">
-                                אדמין
-                            </span>
-                        )}
                     </h2>
 
-                    {user && (
-                        <Button variant="lecturer" size="sm" leftIcon={Plus} onClick={handleWriteReviewClick}>
+                    {user && reviews.length > 0 && (
+                        <Button variant="lecturer" leftIcon={Plus} onClick={handleWriteReviewClick}>
                             כתוב ביקורת
                         </Button>
                     )}
@@ -179,11 +174,10 @@ const LecturerReviewsSection = ({
                         title={filterCourse !== 'all' ? 'אין ביקורות לקורס זה' : 'אין ביקורות עדיין'}
                         description={
                             filterCourse !== 'all'
-                                ? 'נסה לבחור קורס אחר או לכתוב ביקורת ראשונה'
-                                : 'היה הראשון לכתוב ביקורת על המרצה'
+                                ? 'נסה לבחור קורס אחר'
+                                : 'הביקורת הראשונה על המרצה תופיע כאן'
                         }
-                        actionLabel={user ? 'כתוב ביקורת ראשונה' : undefined}
-                        onAction={user ? handleWriteReviewClick : undefined}
+                        tone="lecturer"
                     />
                 ) : (
                     <div className="space-y-3 sm:space-y-4">

@@ -32,10 +32,13 @@ const inRange = (rating, min, max) => {
   return value >= (parseFloat(min) || 0) && value <= (parseFloat(max) || 5);
 };
 
+// Highest rating first; items nobody rated yet come last.
+export const byRating = (a, b) =>
+  (b.averageRating || 0) - (a.averageRating || 0) ||
+  (b.ratingsCount || 0) - (a.ratingsCount || 0);
+
 const SORTS = {
-  rating: (a, b) =>
-    (b.averageRating || 0) - (a.averageRating || 0) ||
-    (b.ratingsCount || 0) - (a.ratingsCount || 0),
+  rating: byRating,
   reviews: (a, b) => (b.ratingsCount || 0) - (a.ratingsCount || 0),
   name: (a, b) =>
     (a.title || a.name || "").localeCompare(b.title || b.name || "", "he"),
