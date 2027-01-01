@@ -32,6 +32,9 @@ const protect = async (req, res, next) => {
 
     next();
   } catch (err) {
+    // Only a bad token means signed out. A database error, such as one during a
+    // cold start, must not make the client drop a valid session.
+    if (!(err instanceof jwt.JsonWebTokenError)) return next(err);
     res.status(401).json({ message: "Unauthorized: Invalid or expired token" });
   }
 };

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { markServerAwake, wakeServer } from "../utils/serverWake";
 
 const API_BASE = process.env.REACT_APP_API_BASE_URL;
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -32,6 +33,21 @@ const mergeSignals = (external, internal) => {
   return internal.signal;
 };
 
+// Wait for a sleeping server, but stop as soon as the caller aborts.
+const waitForServer = (signal) =>
+  new Promise((resolve, reject) => {
+    const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+    wakeServer().then(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    });
+  });
+
 // Core request helper used by every feature hook.
 // Normalizes: base URL prefixing, JSON body serialization, auth header injection,
 // timeout + AbortController cancellation, and Hebrew error messages.
@@ -48,7 +64,8 @@ export const apiFetch = async (path, options = {}) => {
 
   const controller = new AbortController();
   const signal = mergeSignals(externalSignal, controller);
-  const timer = setTimeout(() => {
+  let timer;
+  const startTimeout = () => setTimeout(() => {
     const timeoutError = new Error("TimeoutError");
     timeoutError.name = "TimeoutError";
     controller.abort(timeoutError);
@@ -58,6 +75,11 @@ export const apiFetch = async (path, options = {}) => {
   const url = /^https?:\/\//.test(path) ? path : `${API_BASE}${path}`;
 
   try {
+    // The timeout starts only once the server is up, so a cold start is not
+    // reported as a failed request.
+    await waitForServer(signal);
+    timer = startTimeout();
+
     const response = await fetch(url, {
       method,
       signal,
@@ -70,6 +92,9 @@ export const apiFetch = async (path, options = {}) => {
         ? { body: typeof body === "string" ? body : JSON.stringify(body) }
         : {}),
     });
+
+    // A gateway error comes from the host, not from a running server.
+    if (response.status < 502 || response.status > 504) markServerAwake();
 
     if (!response.ok) {
       let serverMessage;

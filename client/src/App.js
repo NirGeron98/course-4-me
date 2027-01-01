@@ -50,6 +50,21 @@ const persistUserSession = ({ token, user, requiresPasswordReset = false }) => {
   localStorage.setItem("requiresPasswordReset", requiresPasswordReset);
 };
 
+const readStoredSession = (token) => {
+  const userId = localStorage.getItem("userId");
+  if (!userId) return null;
+  return {
+    token,
+    user: {
+      _id: userId,
+      fullName: localStorage.getItem("userFullName"),
+      role: localStorage.getItem("userRole"),
+    },
+    requiresPasswordReset:
+      localStorage.getItem("requiresPasswordReset") === "true",
+  };
+};
+
 const consumeAuthTokenFromUrl = () => {
   const url = new URL(window.location.href);
   const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
@@ -85,6 +100,8 @@ function App() {
     if (oauthToken) {
       localStorage.setItem("token", oauthToken);
       localStorage.removeItem("requiresPasswordReset");
+      // Stored fields may belong to whoever was signed in before.
+      localStorage.removeItem("userId");
     }
 
     const token = oauthToken || localStorage.getItem("token");
@@ -115,11 +132,17 @@ function App() {
           requiresPasswordReset,
         });
       } catch (error) {
-        // Invalid/expired token — treat as logged out rather than showing a
-        // UI that looks authenticated but can't load any user-specific data.
-        clearStoredAuth();
-        clearAllUserCache();
-        setUser(null);
+        if (error.status === 401 || error.status === 404) {
+          // Invalid/expired token — treat as logged out rather than showing a
+          // UI that looks authenticated but can't load user-specific data.
+          clearStoredAuth();
+          clearAllUserCache();
+          setUser(null);
+        } else {
+          // The server was unreachable, which says nothing about the token.
+          // Keep the session instead of forcing another sign-in.
+          setUser(readStoredSession(token));
+        }
       } finally {
         setLoading(false);
       }

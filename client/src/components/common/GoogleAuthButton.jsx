@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { wakeServer } from "../../utils/serverWake";
 
 const API_BASE = process.env.REACT_APP_API_BASE_URL;
 const BUTTON_TEXT = "המשך עם Google";
@@ -32,9 +33,11 @@ const GoogleLogo = () => (
 const GoogleAuthButton = ({ disabled = false }) => {
   const [loading, setLoading] = useState(false);
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (disabled || loading) return;
     setLoading(true);
+    // Wait here rather than landing on the host's own start-up page.
+    await wakeServer();
     window.location.assign(`${API_BASE}/api/auth/google`);
   };
 

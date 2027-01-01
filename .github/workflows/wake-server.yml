@@ -1,0 +1,23 @@
+name: Wake server
+
+# Backup for server/utils/keepAlive.js: wakes the Render service in the morning
+# and after an unexpected stop. GitHub may delay scheduled runs, so this alone
+# cannot keep the service awake.
+on:
+  schedule:
+    # UTC. Covers 07:00-23:00 Israel time in winter, 08:00-00:00 in summer.
+    - cron: "3,23,43 5-20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the health endpoint
+        run: >
+          curl --fail --silent --show-error --max-time 90
+          --retry 2 --retry-delay 5 --retry-all-errors
+          https://course4me.onrender.com/api/health
