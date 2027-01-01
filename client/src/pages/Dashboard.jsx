@@ -12,6 +12,7 @@ import { apiFetch, useApi } from "../hooks/useApi";
 import { useCourses } from "../hooks/useCourses";
 import { useTrackedCourses } from "../hooks/useTrackedCourses";
 import useResponsiveVisibleCount from "../hooks/useResponsiveVisibleCount";
+import { byRating } from "../utils/searchFilters";
 import { COURSE_MUTATED_EVENT } from "../contexts/CourseDataContext";
 
 // Dashboard page. All data fetching is delegated to hooks under /hooks, so this
@@ -26,10 +27,13 @@ const Dashboard = () => {
 
   // Feature hooks — one call per logical resource.
   const {
-    courses: allCourses,
+    courses: fetchedCourses,
     loading: coursesLoading,
     refetch: refetchCourses,
   } = useCourses();
+
+  // Rated entries open both carousels; the many unrated ones follow.
+  const allCourses = useMemo(() => [...fetchedCourses].sort(byRating), [fetchedCourses]);
 
   const {
     trackedCourses,
@@ -48,7 +52,7 @@ const Dashboard = () => {
     []
   );
   const lecturers = useMemo(
-    () => (Array.isArray(lecturersData) ? lecturersData : []),
+    () => (Array.isArray(lecturersData) ? [...lecturersData].sort(byRating) : []),
     [lecturersData]
   );
 
@@ -224,6 +228,7 @@ const Dashboard = () => {
       ) : (
       <LecturerCarousel
         lecturers={lecturers}
+        courses={allCourses}
         visibleLecturers={visibleLecturers}
         visibleCount={visibleCount}
         carouselIndex={lecturerCarouselIndex}

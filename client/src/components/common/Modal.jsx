@@ -24,6 +24,16 @@ const SIZE_CLASSES = {
   full: "sm:max-w-[min(96vw,1200px)]",
 };
 
+// Colored headers for the course and lecturer previews.
+const HEADER_TONES = {
+  course: { bar: "bg-hero text-white", text: "text-hero-soft", close: "text-white hover:bg-white/15 focus-visible:ring-white" },
+  lecturer: {
+    bar: "bg-hero-lecturer text-hero-lecturer-ink",
+    text: "opacity-80",
+    close: "text-hero-lecturer-ink hover:bg-white/40 dark:hover:bg-white/15 focus-visible:ring-accent-lecturer",
+  },
+};
+
 const Modal = ({
   isOpen,
   onClose,
@@ -37,6 +47,9 @@ const Modal = ({
   className = "",
   scrollable = true,
   contentClassName = "",
+  tone,
+  leading,
+  headerExtra,
 }) => {
   const modalIdRef = useRef(null);
   if (modalIdRef.current === null) {
@@ -77,6 +90,8 @@ const Modal = ({
   const descriptionId = description ? "modal-description" : undefined;
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
 
+  const headerTone = HEADER_TONES[tone];
+
   const handleBackdropClick = (event) => {
     if (!closeOnBackdrop) return;
     if (event.target === event.currentTarget) onClose?.();
@@ -107,12 +122,21 @@ const Modal = ({
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               {(title || showCloseButton) && (
-                <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
-                  <div className="min-w-0">
+                <div
+                  className={`flex items-start justify-between gap-3 px-4 sm:px-6 ${
+                    headerTone ? `py-5 sm:py-6 ${headerTone.bar}` : "pt-4 sm:pt-5"
+                  }`}
+                >
+                  {leading}
+                  <div className="min-w-0 flex-1">
                     {title && (
                       <h2
                         id={titleId}
-                        className="text-xl font-bold leading-snug text-slate-900"
+                        className={
+                          headerTone
+                            ? "text-2xl font-extrabold leading-tight sm:text-3xl"
+                            : "text-xl font-bold leading-snug text-slate-900"
+                        }
                       >
                         {title}
                       </h2>
@@ -120,18 +144,23 @@ const Modal = ({
                     {description && (
                       <p
                         id={descriptionId}
-                        className="mt-1 text-sm text-muted"
+                        className={`mt-1 text-sm ${headerTone ? headerTone.text : "text-muted"}`}
                       >
                         {description}
                       </p>
                     )}
+                    {headerExtra}
                   </div>
                   {showCloseButton && (
                     <button
                       type="button"
                       onClick={onClose}
                       aria-label="סגור"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center -ml-2 -mt-1 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-button transition-colors duration-ui ease-ui focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center -ml-2 -mt-1 rounded-button transition-colors duration-ui ease-ui focus:outline-none focus-visible:ring-2 ${
+                        headerTone
+                          ? headerTone.close
+                          : "text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus-visible:ring-brand"
+                      }`}
                     >
                       <X className="w-5 h-5" />
                     </button>

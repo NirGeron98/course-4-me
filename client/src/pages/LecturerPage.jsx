@@ -9,6 +9,7 @@ import LecturerCourses from '../components/lecturer-page/LecturerCourses';
 import LecturerQuickActions from '../components/lecturer-page/LecturerQuickActions';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Button from '../components/common/Button';
+import RelatedSection from '../components/common/RelatedSection';
 import PageLayout from '../components/common/PageLayout';
 
 const LecturerPage = ({ user }) => {
@@ -340,27 +341,24 @@ const LecturerPage = ({ user }) => {
                 />
             }
         >
-            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
-                <LecturerStatisticsCard stats={stats} />
-                <div className="min-w-0 space-y-8">
-                    <LecturerCourses courses={courses} />
-                    <LecturerReviewsSection
-                        reviews={reviews}
-                        courses={courses}
-                        filterCourse={filterCourse}
-                        setFilterCourse={setFilterCourse}
-                        sortBy={sortBy}
-                        setSortBy={setSortBy}
-                        filteredReviews={filteredReviews}
-                        reviewsLoading={false}
-                        onWriteReview={() => setShowReviewForm(true)}
-                        onEditReview={handleEditReview}
-                        user={user}
-                        lecturerId={lecturer?._id}
-                        onReviewDeleted={handleReviewDeleted}
-                    />
-                </div>
-            </div>
+            <LecturerStatisticsCard stats={stats} />
+            <LecturerCourses courses={courses} />
+            <LecturerReviewsSection
+                reviews={reviews}
+                courses={courses}
+                filterCourse={filterCourse}
+                setFilterCourse={setFilterCourse}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                filteredReviews={filteredReviews}
+                reviewsLoading={false}
+                onWriteReview={() => setShowReviewForm(true)}
+                onEditReview={handleEditReview}
+                user={user}
+                lecturerId={lecturer?._id}
+                onReviewDeleted={handleReviewDeleted}
+            />
+            <RelatedSection type="lecturer" item={lecturer} />
 
             {showReviewForm && lecturer?._id && (
                 <LecturerReviewFormModal

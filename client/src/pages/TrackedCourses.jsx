@@ -8,6 +8,7 @@ import {
   COURSE_MUTATED_EVENT,
 } from "../contexts/CourseDataContext";
 import { SkeletonCardGrid } from '../components/common/Skeleton';
+import RelatedSection from "../components/common/RelatedSection";
 import PageLayout from '../components/common/PageLayout';
 import PageHero from '../components/common/PageHero';
 import EmptyState from '../components/common/EmptyState';
@@ -238,14 +239,14 @@ const TrackedCourses = () => {
           <>
             {/* Empty state - shown when no courses or all courses are null */}
             {trackedCourses.length === 0 || trackedCourses.every(({ course }) => !course) ? (
+              <>
               <EmptyState
                 icon={BookOpen}
                 title="עדיין לא עוקבים אחר קורסים"
                 description="התחילו לעקוב אחר הקורסים שמעניינים אתכם כדי לקבל עדכונים ותזכורות בזמן אמת"
-                actionLabel="הוסיפו את הקורס הראשון"
-                onAction={openPopup}
-                className="py-16"
               />
+              <RelatedSection type="course" title="קורסים שכדאי להכיר" />
+              </>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {trackedCourses

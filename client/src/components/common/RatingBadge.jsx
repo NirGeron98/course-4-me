@@ -21,7 +21,14 @@ const RatingBadge = ({ rating, count = 0, size = 'md', className = '' }) => {
   const value = Math.round(Number(rating) * 10) / 10;
 
   if (!value) {
-    return <span className={`text-sm text-muted ${className}`.trim()}>אין דירוג עדיין</span>;
+    return (
+      <span
+        className={`inline-flex shrink-0 items-center rounded-button bg-slate-100 font-medium text-muted ${SIZES[size] || SIZES.md} !text-sm ${size === 'lg' ? 'min-h-[2.25rem]' : ''} ${className}`.trim()}
+      >
+        <Star className="h-3.5 w-3.5" aria-hidden="true" />
+        טרם דורג
+      </span>
+    );
   }
 
   return (

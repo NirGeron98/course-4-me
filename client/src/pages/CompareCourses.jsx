@@ -202,7 +202,7 @@ const CompareCourses = () => {
       }
     >
       {!coursesApi.loading && !coursesApi.error && selected.length < MAX_COMPARED_COURSES && (
-        <div className="mx-auto max-w-xl">
+        <div className="max-w-xl">
           <AutocompleteInput
             key={selectedIds}
             options={options}

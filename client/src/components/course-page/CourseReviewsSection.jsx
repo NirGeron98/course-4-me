@@ -145,19 +145,16 @@ const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user,
     return (
         <>
             <section dir="rtl">
-                <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+                <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
                     <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold text-slate-900 sm:text-2xl">
                         ביקורות סטודנטים ({reviews.length})
-                        {isAdmin && (
-                            <span className="text-xs bg-danger-soft text-danger px-2 py-1 rounded-full flex items-center gap-1">
-                                אדמין
-                            </span>
-                        )}
                     </h2>
 
-                    <Button onClick={handleWriteReviewClick} leftIcon={Plus} aria-label="כתוב ביקורת">
-                        <span className="hidden sm:inline">כתוב ביקורת</span>
-                    </Button>
+                    {reviews.length > 0 && (
+                        <Button onClick={handleWriteReviewClick} leftIcon={Plus} aria-label="כתוב ביקורת">
+                            <span className="hidden sm:inline">כתוב ביקורת</span>
+                        </Button>
+                    )}
                 </div>
 
                 {reviews.length > 0 && (
@@ -189,11 +186,9 @@ const CourseReviewsSection = ({ courseId, reviews, lecturers, courseTitle, user,
                         title={filterLecturer !== 'all' ? 'אין ביקורות למרצה זה' : 'אין ביקורות עדיין'}
                         description={
                             filterLecturer !== 'all'
-                                ? 'נסה לבחור מרצה אחר או לכתוב ביקורת ראשונה'
-                                : 'היה הראשון לכתוב ביקורת על הקורס'
+                                ? 'נסה לבחור מרצה אחר'
+                                : 'הביקורת הראשונה על הקורס תופיע כאן'
                         }
-                        actionLabel="כתוב ביקורת ראשונה"
-                        onAction={handleWriteReviewClick}
                     />
                 ) : (
                     <div className="space-y-3 sm:space-y-4">
