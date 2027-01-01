@@ -1,9 +1,38 @@
 const nodemailer = require('nodemailer');
+const { shouldUseRelay, runThroughRelay } = require('../utils/mailRelay');
 
 class EmailService {
   constructor() {
     // Only create transporter when needed, not during initialization
     this.transporter = null;
+    // Result of the last send or check, reported by /api/health.
+    this.status = 'unknown';
+  }
+
+  // Sends `mail`, or only checks the connection when it is omitted.
+  async deliver(mail) {
+    try {
+      if (shouldUseRelay()) {
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
+          const error = new Error('Email credentials not configured');
+          error.code = 'NOT_CONFIGURED';
+          throw error;
+        }
+        await runThroughRelay({
+          auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASSWORD },
+          mail
+        });
+      } else if (mail) {
+        await this.getTransporter().sendMail(mail);
+      } else {
+        await this.getTransporter().verify();
+      }
+      this.status = 'ok';
+    } catch (error) {
+      this.status = `failed:${error.code || error.name}`;
+      console.error('Email delivery failed:', error.code || error.message);
+      throw error;
+    }
   }
 
   getTransporter() {
@@ -75,8 +104,7 @@ class EmailService {
     };
 
     try {
-      const transporter = this.getTransporter();
-      await transporter.sendMail(mailOptions);
+      await this.deliver(mailOptions);
       return { success: true };
     } catch (error) {
       return { success: false, error: error.message };
@@ -86,8 +114,7 @@ class EmailService {
   // Test email connection
   async testConnection() {
     try {
-      const transporter = this.getTransporter();
-      await transporter.verify();
+      await this.deliver();
       return true;
     } catch (error) {
       return false;

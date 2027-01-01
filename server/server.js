@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 const passport = require("passport");
 const emailService = require("./services/emailService");
 const { startKeepAlive } = require("./utils/keepAlive");
+const { claimJob } = require("./utils/mailRelay");
 
 // Load environment variables
 dotenv.config();
@@ -72,7 +73,16 @@ app.get("/api/health", (req, res) => {
     status: "ok",
     authUserShape: "normalized-id",
     currentUserSource: "req-user-first",
+    email: emailService.status,
+    commit: process.env.RENDER_GIT_COMMIT?.slice(0, 7),
   });
+});
+
+// Lets the mail relay collect a job with its one-time ticket.
+app.post("/api/mail-jobs/claim", (req, res) => {
+  const job = claimJob(req.body?.ticket);
+  if (!job) return res.status(404).json({ message: "הבקשה לא נמצאה" });
+  res.set("Cache-Control", "no-store").json(job);
 });
 
 // 404 handler
@@ -120,14 +130,6 @@ mongoose
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
-  .then(async () => {    
-    // Test email service
-    try {
-      await emailService.testConnection();
-    } catch (error) {
-      console.log("⚠️ Email service not configured or not working:", error.message);
-    }
-  })
   .catch((err) => {
     process.exit(1);
   });
@@ -140,7 +142,11 @@ process.on("SIGINT", async () => {
 
 // Start server
 const PORT = process.env.PORT || 5000;
+const EMAIL_CHECK_DELAY_MS = 2 * 60 * 1000;
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);
   startKeepAlive();
+  // The mail relay calls back to the public URL, which reaches this instance
+  // only after Render has switched traffic to it.
+  setTimeout(() => emailService.testConnection(), EMAIL_CHECK_DELAY_MS).unref();
 });
