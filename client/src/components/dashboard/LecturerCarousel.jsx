@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import { Users, ChevronLeft, ChevronRight, User, Building, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getLecturerSlug } from '../../utils/slugUtils';
+import { getLecturerDepartments } from '../../utils/lecturerUtils';
 import EmptyState from '../common/EmptyState';
 import RatingBadge from '../common/RatingBadge';
 import ConfirmDialog from '../common/ConfirmDialog';
 
-// Newer lecturers have a `departments` array; older ones a `department` string.
-const getDepartmentNames = (lecturer) =>
-  (lecturer.departments || []).map((d) => d?.name).filter(Boolean).join(', ') ||
-  lecturer.department;
+const getDepartmentNames = (lecturer) => getLecturerDepartments(lecturer).join(', ');
 
 const LecturerCarousel = ({
   lecturers,

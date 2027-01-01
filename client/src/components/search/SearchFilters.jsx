@@ -10,19 +10,11 @@ const SearchFilters = ({
     filters,
     onFilterChange,
     onClearFilters,
-    onSearch,
-    loading,
     departments,
     institutions,
     lecturers
 }) => {
     const [showAdvanced, setShowAdvanced] = useState(false);
-
-    const handleKeyPress = (e) => {
-        if (e.key === 'Enter') {
-            onSearch();
-        }
-    };
 
     const handleDepartmentsChange = (selectedDepartments) => {
         onFilterChange('departments', selectedDepartments);
@@ -58,11 +50,11 @@ const SearchFilters = ({
                     <div className="relative">
                         <Search className="absolute right-3 top-3.5 text-gray-400 w-5 h-5" />
                         <input
-                            type="text"
+                            type="search"
+                            aria-label="חיפוש כללי"
                             value={filters.searchTerm}
                             onChange={(e) => onFilterChange('searchTerm', e.target.value)}
-                            onKeyPress={handleKeyPress}
-                            placeholder={searchType === 'courses' ? 'שם קורס, תיאור...' : 'שם מרצה, ביוגרפיה...'}
+                            placeholder={searchType === 'courses' ? 'שם קורס, מספר או מרצה...' : 'שם מרצה או מחלקה...'}
                             className="w-full pr-12 pl-4 py-3 border border-gray-300 rounded-card focus:ring-2 focus-visible:ring-2 focus-visible:ring-brand focus:border-transparent text-base"
                         />
                     </div>
@@ -81,22 +73,24 @@ const SearchFilters = ({
                     />
                 </div>
 
-                {/* Academic Institution Filter */}
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                        מוסד אקדמי
-                    </label>
-                    <select
-                        value={filters.academicInstitution}
-                        onChange={(e) => onFilterChange('academicInstitution', e.target.value)}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-card focus:ring-2 focus-visible:ring-2 focus-visible:ring-brand focus:border-transparent text-base"
-                    >
-                        <option value="">כל המוסדות</option>
-                        {institutions.map(inst => (
-                            <option key={inst} value={inst}>{inst}</option>
-                        ))}
-                    </select>
-                </div>
+                {/* Academic institution: only useful when there is more than one */}
+                {institutions.length > 1 && (
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            מוסד אקדמי
+                        </label>
+                        <select
+                            value={filters.academicInstitution}
+                            onChange={(e) => onFilterChange('academicInstitution', e.target.value)}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-card focus:ring-2 focus-visible:ring-2 focus-visible:ring-brand focus:border-transparent text-base"
+                        >
+                            <option value="">כל המוסדות</option>
+                            {institutions.map(inst => (
+                                <option key={inst} value={inst}>{inst}</option>
+                            ))}
+                        </select>
+                    </div>
+                )}
             </div>
 
             {/* Advanced Filters Toggle */}
@@ -330,19 +324,6 @@ const SearchFilters = ({
                 )}
             </div>
 
-            {/* Search Button */}
-            <div className="mt-6 flex justify-center">
-                <Button
-                    variant="info"
-                    size="lg"
-                    leftIcon={Search}
-                    loading={loading}
-                    onClick={onSearch}
-                    className="min-w-[150px]"
-                >
-                    {loading ? 'מחפש...' : 'חפש'}
-                </Button>
-            </div>
         </div>
     );
 };

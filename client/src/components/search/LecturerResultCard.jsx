@@ -1,12 +1,15 @@
 import React from 'react';
 import { User, Building, Mail, Hash, Star, Eye } from 'lucide-react';
 import Button from '../common/Button';
+import { getLecturerDepartments } from '../../utils/lecturerUtils';
 
 const LecturerResultCard = ({ lecturer, onSelect }) => {
   // Add safety checks
   if (!lecturer) {
     return null;
   }
+
+  const departments = getLecturerDepartments(lecturer).join(', ');
 
   const renderStars = (rating) => {
     const stars = [];
@@ -44,10 +47,10 @@ const LecturerResultCard = ({ lecturer, onSelect }) => {
             
             {/* Lecturer Info Pills */}
             <div className="flex flex-wrap gap-3 text-sm text-gray-600 mb-3">
-              {lecturer?.department && (
+              {departments && (
                 <div className="flex items-center gap-1 bg-purple-100 text-purple-700 px-2 py-1 rounded-full">
                   <Building className="w-3 h-3" />
-                  <span className="font-medium">{lecturer.department}</span>
+                  <span className="font-medium">{departments}</span>
                 </div>
               )}
               {lecturer?.academicInstitution && (
@@ -77,7 +80,7 @@ const LecturerResultCard = ({ lecturer, onSelect }) => {
                 <span className="text-sm font-medium text-yellow-600">
                   {lecturer.averageRating.toFixed(1)}
                 </span>
-                {lecturer?.ratingsCount && (
+                {lecturer.ratingsCount > 0 && (
                   <span className="text-xs text-gray-500">
                     ({lecturer.ratingsCount} ביקורות)
                   </span>
