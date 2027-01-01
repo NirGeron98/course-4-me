@@ -55,7 +55,7 @@ const CourseStatisticsCard = ({ stats }) => {
                 סטטיסטיקות ({stats.total} ביקורות)
             </h3>
 
-            <div className="space-y-4">
+            <div className="space-y-2 sm:space-y-4">
                 {renderStat(Heart, 'עניין', stats.avgInterest, colors.interest)}
                 {renderStat(Brain, 'קושי', stats.avgDifficulty, colors.difficulty)}
                 {renderStat(Clock, 'השקעה', stats.avgWorkload, colors.workload)}

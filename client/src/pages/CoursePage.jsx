@@ -112,28 +112,37 @@ const CoursePage = ({ user }) => {
             width="max-w-7xl"
             header={<CourseHeader course={course} stats={reviewStats} reviews={reviews} />}
         >
+            {/* On phones the two columns flatten: statistics, actions, description, reviews. */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-                <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-                    <CourseDescription course={course} />
-                    <CourseReviewsSection
-                        courseId={course._id}
-                        reviews={reviews}
-                        lecturers={course.lecturers || []}
-                        courseTitle={course.title}
-                        user={user}
-                        onReviewsChanged={refreshAllData}
-                    />
+                <div className="contents lg:col-span-2 lg:block lg:space-y-6">
+                    <div className="order-3 min-w-0 space-y-4 lg:space-y-6">
+                        <CourseDescription course={course} />
+                    </div>
+                    <div className="order-4 min-w-0">
+                        <CourseReviewsSection
+                            courseId={course._id}
+                            reviews={reviews}
+                            lecturers={course.lecturers || []}
+                            courseTitle={course.title}
+                            user={user}
+                            onReviewsChanged={refreshAllData}
+                        />
+                    </div>
                 </div>
 
-                <div className="space-y-4 sm:space-y-6">
-                    <CourseStatisticsCard stats={reviewStats} />
-                    <QuickActions
-                        onShowReviewForm={handleShowReviewForm}
-                        courseId={course._id}
-                        reviews={reviews}
-                        user={user}
-                        onDataChanged={refreshAllData}
-                    />
+                <div className="contents lg:block lg:space-y-6">
+                    <div className="order-1">
+                        <CourseStatisticsCard stats={reviewStats} />
+                    </div>
+                    <div className="order-2 min-w-0">
+                        <QuickActions
+                            onShowReviewForm={handleShowReviewForm}
+                            courseId={course._id}
+                            reviews={reviews}
+                            user={user}
+                            onDataChanged={refreshAllData}
+                        />
+                    </div>
                 </div>
             </div>
 

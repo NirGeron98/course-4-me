@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import EmptyState from '../common/EmptyState';
+import RatingBadge from '../common/RatingBadge';
 
 const TrackedCoursesList = ({
   trackedCourses,
@@ -95,11 +96,14 @@ const TrackedCoursesList = ({
                       מרצים: {formatLecturersDisplay(course.lecturers, 3, "bg-emerald-200 text-emerald-800")}
                     </p>
                   )}
-                  {course.credits && (
-                    <span className="inline-block bg-emerald-200 text-emerald-800 text-xs px-2 py-1 rounded-full">
-                      {course.credits} נק״ז
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <RatingBadge rating={course.averageRating} count={course.ratingsCount} />
+                    {course.credits && (
+                      <span className="inline-block bg-emerald-200 text-emerald-800 text-xs px-2 py-1 rounded-full">
+                        {course.credits} נק״ז
+                      </span>
+                    )}
+                  </div>
                 </div>
               );
             })}

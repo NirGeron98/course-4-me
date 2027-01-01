@@ -169,10 +169,10 @@ const CourseQuickActions = ({ onShowReviewForm, courseId, reviews, user, onDataC
 
     return (
         <>
-            <div className="bg-white rounded-card-lg shadow-card p-6">
-                <h3 className="text-xl font-bold text-gray-800 mb-4">פעולות מהירות</h3>
+            <div className="bg-white rounded-card-lg shadow-card p-3 sm:p-6">
+                <h3 className="sr-only sm:not-sr-only sm:!mb-4 text-xl font-bold text-gray-800">פעולות מהירות</h3>
 
-                <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-3">
                     {!isFollowing && (
                         <Button
                             onClick={handleFollowToggle}
@@ -187,7 +187,7 @@ const CourseQuickActions = ({ onShowReviewForm, courseId, reviews, user, onDataC
 
                     {isFollowing && (
                         <Button
-                            variant="danger"
+                            variant="secondary"
                             onClick={handleFollowToggle}
                             loading={isLoading}
                             leftIcon={Check}
@@ -209,7 +209,7 @@ const CourseQuickActions = ({ onShowReviewForm, courseId, reviews, user, onDataC
 
                     <button 
                         onClick={handleShare}
-                        className={`w-full py-3 rounded-card transition-all duration-ui flex items-center justify-center gap-2 ${
+                        className={`col-span-2 sm:col-span-1 w-full py-2 sm:py-3 rounded-card transition-all duration-ui flex items-center justify-center gap-2 ${
                             copySuccess 
                                 ? 'bg-green-500 text-white' 
                                 : 'bg-gray-500 hover:bg-gray-600 text-white'

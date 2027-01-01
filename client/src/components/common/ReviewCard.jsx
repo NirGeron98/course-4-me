@@ -67,10 +67,10 @@ const ReviewCard = ({
   const numericRating = Number(overallRating) || 0;
 
   return (
-    <div className="border border-slate-200 rounded-card p-5 hover:shadow-card transition-shadow duration-ui">
-      <div className="flex items-start justify-between mb-4">
+    <div className="border border-slate-200 rounded-card p-3.5 sm:p-5 hover:shadow-card transition-shadow duration-ui">
+      <div className="flex items-start justify-between mb-2.5 sm:mb-4">
         <div>
-          <div className="flex items-center gap-3 mb-2 flex-wrap">
+          <div className="flex items-center gap-2 sm:gap-3 mb-1.5 sm:mb-2 flex-wrap">
             <span className="font-semibold text-slate-800 flex items-center gap-2">
               {getDisplayName(review)}
               {review.isAnonymous && (
@@ -122,9 +122,9 @@ const ReviewCard = ({
       </div>
 
       {ratings.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 md:grid md:grid-cols-5 md:gap-3 md:mb-4">
           {ratings.map(({ label, value, textClass }) => (
-            <div key={label} className="text-center">
+            <div key={label} className="flex items-baseline gap-1 md:block md:text-center">
               <div className="text-sm font-medium text-slate-700">{label}</div>
               <div
                 className={`text-sm ${textClass} font-bold`}
@@ -138,12 +138,12 @@ const ReviewCard = ({
       )}
 
       {review.comment && (
-        <div className={`relative mt-3 border rounded-card p-5 ${accentClasses.quote}`}>
-          <span className={`absolute top-2 right-4 ${accentClasses.quoteMark} text-3xl leading-none select-none font-serif`} aria-hidden="true">"</span>
-          <p className="text-slate-800 text-base leading-relaxed font-medium italic">
+        <div className={`relative mt-3 border rounded-card p-3 sm:p-5 ${accentClasses.quote}`}>
+          <span className={`hidden sm:block absolute top-2 right-4 ${accentClasses.quoteMark} text-3xl leading-none select-none font-serif`} aria-hidden="true">"</span>
+          <p className="text-slate-800 text-sm sm:text-base leading-relaxed font-medium sm:italic">
             {review.comment}
           </p>
-          <span className={`absolute bottom-2 left-4 ${accentClasses.quoteMark} text-3xl leading-none select-none font-serif`} aria-hidden="true">"</span>
+          <span className={`hidden sm:block absolute bottom-2 left-4 ${accentClasses.quoteMark} text-3xl leading-none select-none font-serif`} aria-hidden="true">"</span>
         </div>
       )}
     </div>

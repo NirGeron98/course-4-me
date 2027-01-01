@@ -3,7 +3,13 @@ import { Users, ChevronLeft, ChevronRight, User, Building, ExternalLink } from '
 import { useNavigate } from 'react-router-dom';
 import { getLecturerSlug } from '../../utils/slugUtils';
 import EmptyState from '../common/EmptyState';
+import RatingBadge from '../common/RatingBadge';
 import ConfirmDialog from '../common/ConfirmDialog';
+
+// Newer lecturers have a `departments` array; older ones a `department` string.
+const getDepartmentNames = (lecturer) =>
+  (lecturer.departments || []).map((d) => d?.name).filter(Boolean).join(', ') ||
+  lecturer.department;
 
 const LecturerCarousel = ({
   lecturers,
@@ -170,11 +176,14 @@ const LecturerCarousel = ({
               </div>
 
               <div className="space-y-2 text-sm text-gray-600">
-                <div className="flex items-center gap-2">
-                  <Building className="w-4 h-4 text-purple-500" />
-                  <span>{lecturer.department}</span>
-                </div>
+                {getDepartmentNames(lecturer) && (
+                  <div className="flex items-center gap-2">
+                    <Building className="w-4 h-4 shrink-0 text-purple-500" />
+                    <span className="truncate">{getDepartmentNames(lecturer)}</span>
+                  </div>
+                )}
                 <p className="truncate">{lecturer.email}</p>
+                <RatingBadge rating={lecturer.averageRating} count={lecturer.ratingsCount} />
               </div>
 
               {/* Click indicator */}
@@ -215,7 +224,7 @@ const LecturerCarousel = ({
             </div>
             <div>
               <h4 className="text-lg font-semibold text-gray-800">{selectedLecturer.name}</h4>
-              <p className="text-gray-600 text-sm">{selectedLecturer.department}</p>
+              <p className="text-gray-600 text-sm">{getDepartmentNames(selectedLecturer)}</p>
             </div>
           </div>
 
